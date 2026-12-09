@@ -4,6 +4,20 @@ Newest entry first. Format: date, done, decisions, open/unfinished, next.
 
 ---
 
+## 2026-12-09 — Desktop set up
+
+**Done:** followed README "Set up on a new machine" on the desktop. Repo at `Desktop\moon_project\lunar-crater-detection`, `uv sync`, data folder `D:\craters_data` (C: has only ~23 GB free) set with `setx`. Downloaded Robbins + WAC; both checksums match. 27 tests + ruff pass. Both figures redrawn: PNGs byte-identical to the laptop's, so the data and code agree across machines.
+
+**Facts:** desktop GPU confirmed: RTX 3060, **12,288 MiB** VRAM, driver 610.88 (closes the "assumed 12 GB" open item).
+
+**Bug caught:** USGS now answers 403 Forbidden to Python's default User-Agent (`Python-urllib/3.x`) on both dataset URLs. Fixed by sending a project User-Agent (`24c06c7`, pushed). Laptop needs `git pull` before its next download.
+
+**Noticed:** redrawing a figure rewrites the SVG's date stamp and random clip-path IDs even when the plot is identical. Restored the committed copy instead of committing that noise.
+
+**Next:** task 1.1, local reprojection of a tile + round-trip tests.
+
+---
+
 ## 2026-12-09 — Handoff: laptop → desktop
 
 **Done:** moved the working rules from this laptop's Claude memory into CLAUDE.md ("Working with me"), so desktop sessions follow them too: README setup kept current, `docs/references.md` kept current, ask before pushing. README setup steps tested from a fresh clone of GitHub.
