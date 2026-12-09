@@ -39,6 +39,10 @@ _PROGRESS_STEP = 0.05  # log every 5% so a multi-GB download shows it's still al
 
 _CHUNK_BYTES = 1024 * 1024  # read 1 MB at a time so large files never sit fully in memory
 
+# USGS servers answer 403 Forbidden to Python's default client name ("Python-urllib/3.x"),
+# so every request identifies itself with this project name instead.
+_USER_AGENT = "lunar-crater-detection-downloader/0.1"
+
 
 def dataset_path(name: str) -> Path:
     """Where a dataset's raw file lives (or will live) on this machine."""
@@ -71,7 +75,8 @@ def download(name: str) -> Path:
         # a half-written file never sits at the real path looking finished.
         partial = path.with_name(path.name + ".part")
         logger.info("Downloading %s from %s", name, info["url"])
-        with urllib.request.urlopen(info["url"]) as response, partial.open("wb") as f:
+        request = urllib.request.Request(info["url"], headers={"User-Agent": _USER_AGENT})
+        with urllib.request.urlopen(request) as response, partial.open("wb") as f:
             total_bytes = int(response.headers.get("Content-Length", 0))
             done_bytes, next_report = 0, _PROGRESS_STEP
             while chunk := response.read(_CHUNK_BYTES):
