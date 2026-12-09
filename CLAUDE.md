@@ -31,7 +31,7 @@ Full-scale project, built a little every day; timeline is flexible.
 | Imagery (primary) | LROC WAC global mosaic, 100 m/px | Optical. Visually clear for figures, but lighting/shadows vary. |
 | Imagery (later add-on) | LOLA DEM (SLDEM2015 within ±60°; LOLA polar DEMs beyond) | Elevation. Lighting-independent; what DeepMoon used. |
 | Imagery (later add-on: poles) | LROC WAC polar stereographic mosaics | Optical, for latitudes beyond ±60°. |
-| Labels / ground truth | Robbins (2018) lunar crater database | ~2M craters, most complete above ~1–2 km. |
+| Labels / ground truth | Robbins (2018) lunar crater database | 1,296,796 craters (1–2,492 km), most complete above ~1–2 km. |
 | Mars imagery (stretch) | THEMIS daytime IR global mosaic, 100 m/px | |
 | Mars labels (stretch) | Robbins & Hynek (2012) Mars crater database | |
 
