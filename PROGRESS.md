@@ -4,6 +4,20 @@ Newest entry first. Format: date, done, decisions, open/unfinished, next.
 
 ---
 
+## 2026-12-08 — Task 0.3: Robbins database
+
+**Done:** `data/download.py` (dataset list with URL + SHA-256, download-if-missing, checksum check), `data/robbins.py` (`load_robbins` reads the CSV straight from the zip into the crater schema), `eval/plots.py` (style + PNG/SVG saving), `scripts/download_data.py`, `scripts/plot_robbins_sizes.py`. 10 new tests (17 total). Figure: `docs/figures/robbins_size_distribution.png`.
+
+**Facts from the real file:** 1,296,796 craters, 1–2,492 km. Lat planetocentric; lon 0–360 east (some at exactly 360), now wrapped to −180…180. 99.5% of craters (globally) are in the 1–20 km Phase 1 range.
+
+**Decisions:** use the circle-fit columns (`*_CIRC_IMG`), since models output circles. Keep `crater_id` as an extra column for tracing matches. No cache format yet (loading takes ~10 s).
+
+**Bug caught:** `np.logspace` rounded the top bin edge below the max diameter, so the largest crater was dropped from the histogram. Fixed by pinning the edges, with a check that counts sum to n.
+
+**Next:** task 0.4, the WAC mosaic: download, open with rasterio, first map figure with Robbins overlaid.
+
+---
+
 ## 2026-12-08 — Task 0.2: config, logging, data folder
 
 **Done:** `src/craters/config.py` (`load_config`, `get_data_dir`), `src/craters/log.py` (`setup_logging`), `configs/base.yaml` (seed, tracking, log_level), `tests/test_config.py` (6 tests, all pass). Added `pyyaml`. README now has a step for setting `CRATERS_DATA_DIR`.

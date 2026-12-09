@@ -284,14 +284,14 @@ Run `pytest` and `ruff` before every commit.
 
 ## Status & roadmap
 
-**Current status:** 0.2 done (config loader, logging, `CRATERS_DATA_DIR`). Next task: 0.3. (Update this line whenever a task finishes.)
+**Current status:** 0.3 done (Robbins download + loader, size figure). Next task: 0.4. (Update this line whenever a task finishes.)
 
 Each task is sized for about one session and ends with something that runs, a test that passes or a figure.
 
 ### Phase 0: Setup
 - [x] 0.1 Repo: `uv init`, `pyproject.toml`, ruff, pytest, `.gitignore`, README stub. First commit.
 - [x] 0.2 Config loader (YAML), logging helper, `CRATERS_DATA_DIR`. One test.
-- [ ] 0.3 Robbins: download, load, convert to the crater schema. Tests for the column conversion. Figure: crater size histogram.
+- [x] 0.3 Robbins: download, load, convert to the crater schema. Tests for the column conversion. Figure: crater size histogram.
 - [ ] 0.4 WAC mosaic: download with checksums, open with rasterio. **First figure: a WAC region with Robbins craters overlaid.**
 
 ### Phase 1: YOLO baseline (1–20 km, single scale)

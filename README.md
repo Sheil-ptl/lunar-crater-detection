@@ -46,3 +46,19 @@ uv run ruff check .
 ```
 
 Both should pass with no errors.
+
+**5. Download the data.** Files go into `$CRATERS_DATA_DIR/raw/` and are checked against known SHA-256 checksums, so every machine has identical copies. Re-running skips files that are already there.
+
+```
+uv run python scripts/download_data.py --datasets robbins
+```
+
+| Dataset | Size | Source |
+|---|---|---|
+| `robbins`: Robbins (2018) lunar crater database, 1.3 M craters | 96 MB zip | [USGS Astrogeology](https://astrogeology.usgs.gov/search/map/moon_crater_database_v1_robbins) |
+
+Check it loaded by redrawing the crater size figure (saved to `docs/figures/`):
+
+```
+uv run python scripts/plot_robbins_sizes.py
+```
