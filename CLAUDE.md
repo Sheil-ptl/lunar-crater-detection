@@ -288,7 +288,7 @@ Run `pytest` and `ruff` before every commit.
 
 ## Status & roadmap
 
-**Current status:** Phase 1 in progress (1.2: fixed global tile grid at 50% overlap + coverage test). Next task: 1.3. (Update this line whenever a task finishes.)
+**Current status:** Phase 1 in progress (1.3: Robbins → circle labels + YOLO boxes per tile, `make_tiles.py`). Next task: 1.4. (Update this line whenever a task finishes.)
 
 Each task is sized for about one session and ends with something that runs, a test that passes or a figure.
 
@@ -301,7 +301,7 @@ Each task is sized for about one session and ends with something that runs, a te
 ### Phase 1: YOLO baseline (1–20 km, single scale)
 - [x] 1.1 `geo/`: local reprojection of a tile, pixel ↔ lat/lon. Round-trip tests.
 - [x] 1.2 `tiling/`: 512 px tiles at 50% overlap over a small region. Figure: tile grid on the map.
-- [ ] 1.3 Labels: Robbins → YOLO boxes per tile (1–20 km). Figure: boxes drawn on sample tiles to check them by eye.
+- [x] 1.3 Labels: Robbins → YOLO boxes per tile (1–20 km). Figure: boxes drawn on sample tiles to check them by eye.
 - [ ] 1.4 Choose train/val/test regions (longitude bands, maria and highlands in each). Write down why. Build the full tile set.
 - [ ] 1.5 YOLO debug run on the laptop (`phase1_yolo_debug.yaml`), W&B switch working.
 - [ ] 1.6 Full YOLO training on the desktop.

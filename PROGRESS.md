@@ -4,6 +4,27 @@ Newest entry first. Format: date, done, decisions and why (one bullet per choice
 
 ---
 
+## 2026-12-09 — Task 1.3: Robbins → tile labels (circles + YOLO boxes)
+
+**Done:** `tiling/labels.py` (`tile_labels`: Robbins → circles in tile pixels with size/edge rules; `yolo_lines` / `parse_yolo_lines`), `tiling/write.py` (PNG + YOLO `.txt` + `tiles.csv` + `craters.csv`), `scripts/make_tiles.py`, `scripts/plot_tile_labels.py`. Config: `label_min_km`, `label_max_km`, `min_visible_fraction`. Added `pillow`. 9 new tests (75 total). Dev set built: `processed/tiles/dev_copernicus` (28 tiles, 1,176 labels: 1,065 whole, 111 clipped, 106 edge craters dropped; 3.7 MB; ~8 s). Figure: `docs/figures/tile_labels.png` (mare, highlands, near Copernicus, 55°N).
+
+**Decisions and why (for explaining later):**
+- *Box = square of side diameter around the projected centre (not the projected outline's bounding box):* stereographic keeps craters round and its scale error is ~0.01%, so centre ± radius is effectively exact. A test confirms it matches the true outline's box within 0.05 px, even at 55°N near a tile corner.
+- *Edge craters kept with clipped boxes if ≥ 50% of the box is inside (not "whole craters only"):* an unlabelled visible half-crater would teach the model "this rim is not a crater". Below 50% there's too little to recognise. Safe because of the 50% overlap: every crater ≤ 20 km is whole in some tile, so at prediction (1.7) detections touching a tile edge can be ignored. Matches how Ultralytics clips boxes itself.
+- *Label exactly 1–20 km; others stay unlabelled in the image:* CLAUDE.md Phase 1 rule. A 25 km crater teaching "don't detect" is what Phase 1 wants. Known rough edge: a 0.9 km crater next to a 1.0 km one is treated differently; evaluation's ±10% buffer covers it.
+- *PNG (not JPEG, not GeoTIFF):* lossless, so no compression artifacts on sharp rims (JPEG's weakness). Georeferencing is recomputed exactly from the tile centre, so GeoTIFF would add nothing. YOLO reads grayscale PNG as 3 identical channels (the CLAUDE.md rule).
+- *Circles (`craters.csv`) are the source of truth, YOLO `.txt` is an export:* U-Net rim rings (2.3) and evaluation need circles. `crater_id` traces each label to its Robbins row.
+- *`make_tiles.py` refuses to write into an existing set unless `--overwrite` (which deletes it first):* otherwise a smaller re-run would leave stale tiles that aren't in `tiles.csv`.
+- *Labels stay in `base.yaml` for now:* one config is enough until 1.5 needs a debug config.
+
+**Bugs caught:** (1) A whole crater's visible fraction came out as 0.9999999999999996, so the summary counted 635 of 1,176 labels as "clipped" (really 111). Fixed by rounding the fraction to 6 decimals; CSVs written with 6 decimals too (hid float noise like −25.45900000000006). (2) A test crater placed exactly on the tile edge landed a hair outside after the projection round trip; moved the test to 0.5 px inside rather than loosening the rule.
+
+**Facts:** craters away from the region border appear in exactly 4 tiles (50% overlap in both directions) and are whole in at least one. Figure check: boxes line up with craters in all four tiles. Mare tiles have many unlabelled pits < 1 km (correct by the size rule). The rough ground near Copernicus has few labels: the Robbins gap on young surfaces (noted in 0.4), expect "false positives" there that are real craters.
+
+**Next:** task 1.4, choose train/val/test longitude bands (maria and highlands in each, a gap between bands so overlapping tiles can't leak), build the full tile set. Bound the `local_crs` / transformer caches first (see 1.2 Open).
+
+---
+
 ## 2026-12-09 — Task 1.2: global tile grid at 50% overlap
 
 **Done:** `tiling/grid.py`: `tile_grid(region, ...)` → table of `tile_id, row, col, lon_center_deg, lat_center_deg`; `tile_footprint_lonlat` (tile outline through its own projection); `tile_stride_m`. `tile_overlap: 0.5` in `configs/base.yaml`. 18 new tests (66 total). Figure: `docs/figures/tile_grid.png` (28 tiles west of Copernicus, one 2×2 block of neighbours highlighted).

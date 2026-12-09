@@ -25,6 +25,11 @@ Entries marked **(not read directly)** were found only through citations in othe
 - **GDAL warp options (`XSCALE`, `YSCALE`)**, GDAL documentation, `GDALWarpOptions::papszWarpOptions`. <https://gdal.org/en/stable/api/gdalwarp_cpp.html>
   - Used for: fixing the resampling scale in `reproject_tile` (`src/craters/geo/local.py`). Without it GDAL estimates the scale from the source window, which spans the whole mosaic for tiles crossing lon ±180° and blurs them.
 
+## Training labels
+
+- **Ultralytics YOLO detection dataset format**, Ultralytics documentation. <https://docs.ultralytics.com/datasets/detect/>
+  - Used for: the label files written by `make_tiles.py` (`src/craters/tiling/labels.py`): one `.txt` per image, one line per object, `class x_centre y_centre width height` as fractions of the image size; an empty file means no objects.
+
 ## Matching criteria (Evaluation section of CLAUDE.md)
 
 ### DeepMoon criterion: `Δcenter² / r_min² < 1.8` and `|Δr| / r_min < 1.0`

@@ -84,6 +84,7 @@ source = { editable = "." }
 dependencies = [
     { name = "matplotlib" },
     { name = "pandas" },
+    { name = "pillow" },
     { name = "pyproj" },
     { name = "pyyaml" },
     { name = "rasterio" },
@@ -99,6 +100,7 @@ dev = [
 requires-dist = [
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pandas", specifier = ">=3.1.2" },
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "pyproj", specifier = ">=3.8.0" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "rasterio", specifier = ">=1.5.2" },

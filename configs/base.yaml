@@ -21,3 +21,12 @@ tile_overlap: 0.5
 # Bilinear: smooth, and doesn't add bright/dark halos beside sharp crater rims
 # the way cubic or lanczos can.
 resampling: bilinear
+
+# Labels (CLAUDE.md "Tiling", Phase 1 cap): Robbins craters in this size range,
+# km, inclusive. Craters outside it stay in the image unlabelled.
+label_min_km: 1
+label_max_km: 20
+# A crater cut by the tile edge is labelled (box clipped) if at least this share
+# of its box is inside the tile. Less than that is too little to recognise, and
+# the 50% overlap means it's whole in a neighbouring tile anyway.
+min_visible_fraction: 0.5
