@@ -282,12 +282,13 @@ Run `pytest` and `ruff` before every commit.
 `PROGRESS.md` is the project's memory between chats.
 - **Start of every session:** read the latest entries in `PROGRESS.md` before doing anything else.
 - **End of every session:** add a dated entry at the top: what was done, decisions made (and why), what's broken or unfinished, and the next step.
-- Keep entries short (5–10 lines). Link to commits, runs (`results/<run_id>`) or files instead of repeating them.
+- **Every entry that makes a choice gets a "Decisions and why (for explaining later)" section**, one bullet per decision: *the choice:* the reason, plus the alternative considered if there was one (e.g. "*Why stereographic (not orthographic):* ..."). Written so I can explain it in an interview without re-reading the code. Bugs caught get their own line with cause and fix.
+- Keep the rest of the entry short. Link to commits, runs (`results/<run_id>`) or files instead of repeating them.
 - If a decision changes something in this file, update this file too. `PROGRESS.md` records history; `CLAUDE.md` holds the current rules.
 
 ## Status & roadmap
 
-**Current status:** Phase 1 started (1.1: per-tile stereographic reprojection + round-trip tests). Next task: 1.2. (Update this line whenever a task finishes.)
+**Current status:** Phase 1 in progress (1.2: fixed global tile grid at 50% overlap + coverage test). Next task: 1.3. (Update this line whenever a task finishes.)
 
 Each task is sized for about one session and ends with something that runs, a test that passes or a figure.
 
@@ -299,7 +300,7 @@ Each task is sized for about one session and ends with something that runs, a te
 
 ### Phase 1: YOLO baseline (1–20 km, single scale)
 - [x] 1.1 `geo/`: local reprojection of a tile, pixel ↔ lat/lon. Round-trip tests.
-- [ ] 1.2 `tiling/`: 512 px tiles at 50% overlap over a small region. Figure: tile grid on the map.
+- [x] 1.2 `tiling/`: 512 px tiles at 50% overlap over a small region. Figure: tile grid on the map.
 - [ ] 1.3 Labels: Robbins → YOLO boxes per tile (1–20 km). Figure: boxes drawn on sample tiles to check them by eye.
 - [ ] 1.4 Choose train/val/test regions (longitude bands, maria and highlands in each). Write down why. Build the full tile set.
 - [ ] 1.5 YOLO debug run on the laptop (`phase1_yolo_debug.yaml`), W&B switch working.

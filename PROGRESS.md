@@ -1,6 +1,26 @@
 # Progress log
 
-Newest entry first. Format: date, done, decisions, open/unfinished, next.
+Newest entry first. Format: date, done, decisions and why (one bullet per choice, with the reason and the alternative), bugs caught, open/unfinished, next. See CLAUDE.md "Progress log".
+
+---
+
+## 2026-12-09 — Task 1.2: global tile grid at 50% overlap
+
+**Done:** `tiling/grid.py`: `tile_grid(region, ...)` → table of `tile_id, row, col, lon_center_deg, lat_center_deg`; `tile_footprint_lonlat` (tile outline through its own projection); `tile_stride_m`. `tile_overlap: 0.5` in `configs/base.yaml`. 18 new tests (66 total). Figure: `docs/figures/tile_grid.png` (28 tiles west of Copernicus, one 2×2 block of neighbours highlighted).
+
+**Decisions and why (for explaining later):**
+- *A tile is just a centre point:* each tile gets its own local map (task 1.1), so the centre fully describes it. The grid only has to decide where centres go.
+- *Stride 25.6 km (half a tile = 50% overlap):* along each axis, 51.2 km windows every 25.6 km means any interval up to 25.6 km fits whole in one window. That's the margin above the 20 km Phase 1 cap.
+- *Rows at constant latitude, 25.6 km apart, row 0 on the equator:* simple, and north-south spacing is exact (ground distance along a meridian = R × angle).
+- *Each row split evenly round the whole Moon (tile count rounded up):* spacing in a row is never more than 25.6 km (so overlap is never less than 50%), and the last tile meets the first at ±180° with no leftover sliver. Rows near the poles get fewer tiles.
+- *One fixed global grid, not one per region:* the same spot always gets the same tile and `tile_id` (e.g. `r+010_c184`), whatever region is asked for. Splits (1.4) and any cached tiles stay consistent.
+- *Region membership by tile centre:* each tile belongs to exactly one region. Tiles near a border still overlap the neighbour region's ground; the gap between split bands is 1.4's job.
+
+**Facts:** columns don't line up between rows (each row has its own tile count, e.g. 423 at 7.6°N vs 422 at 8.4°N), so tiles form a brick pattern, and `col` only means something within its own row. Coverage, tested: 300 random 20 km craters per latitude (0°, 30°, −45°, 59°) are each whole in at least one tile. Sampled check (400 craters, not a proof): up to 25.5 km always fits, from the equator to 59°.
+
+**Open:** `local_crs` and the pyproj transformer cache in `geo/crs.py` use unbounded `@cache`, one entry per tile. Fine for a region; for the full ±60° set (~50k tiles) switch to a bounded `lru_cache` in 1.4. Regions crossing lon ±180° are rejected for now (tiles near ±180° work, see 1.1).
+
+**Next:** task 1.3, Robbins → YOLO boxes per tile (1–20 km) + figure of boxes on sample tiles. Includes deciding the tile image/label file format (`make_tiles.py`).
 
 ---
 

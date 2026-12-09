@@ -15,6 +15,9 @@ log_level: INFO
 # 512 px at 100 m/px (the WAC's own resolution) = 51.2 km across.
 tile_size_px: 512
 pixel_size_m: 100
+# Neighbouring tiles share half their width: centres 256 px = 25.6 km apart,
+# so any crater up to ~25 km across is whole in at least one tile.
+tile_overlap: 0.5
 # Bilinear: smooth, and doesn't add bright/dark halos beside sharp crater rims
 # the way cubic or lanczos can.
 resampling: bilinear
