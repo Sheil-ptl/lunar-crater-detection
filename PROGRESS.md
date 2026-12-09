@@ -4,6 +4,16 @@ Newest entry first. Format: date, done, decisions, open/unfinished, next.
 
 ---
 
+## 2026-12-09 — Handoff: laptop → desktop
+
+**Done:** moved the working rules from this laptop's Claude memory into CLAUDE.md ("Working with me"), so desktop sessions follow them too: README setup kept current, `docs/references.md` kept current, ask before pushing. README setup steps tested from a fresh clone of GitHub.
+
+**On the desktop:** follow README "Set up on a new machine". Folder names differ by machine (laptop: `moon_project/lunar/`; desktop: wherever you clone), and that's fine because data is found through `CRATERS_DATA_DIR`. The 6 GB WAC can be copied from the laptop instead of downloaded; `download_data.py` checks the checksum either way.
+
+**Open:** confirm desktop GPU VRAM (`nvidia-smi`; CLAUDE.md assumes 12 GB). PyTorch + CUDA isn't installed yet (comes with the first model task).
+
+---
+
 ## 2026-12-08 — Task 0.4: WAC mosaic + first map figure (Phase 0 done)
 
 **Done:** WAC mosaic downloaded (6.0 GB, SHA-256 recorded). `data/wac.py` (`open_wac` checks the radius against IAU 2015; `read_region` cuts a lon/lat window). `geo/crs.py` (Moon CRS from pyproj, lon/lat ↔ map ↔ pixel, true-on-sphere circles and scale-bar distances via `Geod`). Map helpers in `eval/plots.py` (gridlines, north arrow, scale bar). 10 geo tests (27 total). Figure: `docs/figures/wac_robbins_copernicus.png`, 3,759 Robbins craters (1–20 km) around Copernicus, lined up with the imagery.

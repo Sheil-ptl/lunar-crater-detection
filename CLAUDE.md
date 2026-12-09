@@ -265,6 +265,9 @@ Run `pytest` and `ruff` before every commit.
 - Small daily steps: each session ends with something that runs or gets scored
 - Don't change my manual work unless I ask: `fp_review.csv` labels, write-up wording in `docs/`, test-region choices
 - Never type or edit result numbers by hand; they come from `results/`
+- **Keep the README's "Set up on a new machine" section current.** Any task that adds a setup step (env var, dependency with special install, dataset, CUDA, W&B login) updates it in the same task, as copy-paste PowerShell.
+- **Keep `docs/references.md` current.** Every new paper, dataset or code source gets an entry in the same task, in the file's existing style ("Used for:" line, DOI/URL). Mark anything seen only through citations **(not read directly)**; never invent citation details. Add entries without rewording existing ones.
+- Ask before every `git push`.
 
 ## Avoid (generic AI look)
 - No buzzword copy in README or write-ups ("passionate", "leveraging", "seamless", "groundbreaking", "state-of-the-art", "testament to")

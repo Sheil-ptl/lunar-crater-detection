@@ -60,6 +60,8 @@ uv run python scripts/download_data.py --datasets robbins wac
 
 The WAC download takes a while (progress is logged every 5%). If it's interrupted, delete the leftover `.part` file and run the command again.
 
+Already have the data on another machine? Copy its `raw\` folder (with `robbins\` and `wac\` inside) into the new data folder, e.g. from a USB drive, and run the same command. It skips the download and only verifies the checksums.
+
 Check both loaded by redrawing the figures (saved to `docs/figures/`):
 
 ```
