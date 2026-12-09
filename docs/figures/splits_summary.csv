@@ -1,0 +1,7 @@
+split,tiles,pct_of_kept_tiles,pct_tiles_on_mare,main_maria
+train,34914,73.3,19.1,"Oceanus Procellarum, Mare Imbrium, Mare Insularum"
+val,6363,13.4,16.0,"Oceanus Procellarum, Mare Australe, Grimaldi"
+test,6356,13.3,20.5,"Mare Tranquillitatis, Mare Serenitatis, Lacus Somniorium"
+all kept,47633,100.0,18.9,
+dropped (boundary),2322,,,
+dropped (latitude),846,,,

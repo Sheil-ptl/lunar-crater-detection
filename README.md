@@ -50,17 +50,18 @@ Both should pass with no errors.
 **5. Download the data.** Files go into `$CRATERS_DATA_DIR/raw/` and are checked against known SHA-256 checksums, so every machine has identical copies. Re-running skips files that are already there.
 
 ```
-uv run python scripts/download_data.py --datasets robbins wac
+uv run python scripts/download_data.py --datasets robbins wac mare
 ```
 
 | Dataset | Size | Source |
 |---|---|---|
 | `robbins`: Robbins (2018) lunar crater database, 1.3 M craters | 96 MB zip | [USGS Astrogeology](https://astrogeology.usgs.gov/search/map/moon_crater_database_v1_robbins) |
 | `wac`: LROC WAC global mosaic, 100 m/px | **6.0 GB** GeoTIFF | [USGS Astrogeology](https://astrogeology.usgs.gov/search/map/moon_lro_lroc_wac_global_morphology_mosaic_100m) |
+| `mare`: LROC mare boundary polygons (±65°) | 8.8 MB zip | [LROC RDR](https://data.lroc.im-ldi.com/lroc/view_rdr/SHAPEFILE_LROC_GLOBAL_MARE) |
 
 The WAC download takes a while (progress is logged every 5%). If it's interrupted, delete the leftover `.part` file and run the command again.
 
-Already have the data on another machine? Copy its `raw\` folder (with `robbins\` and `wac\` inside) into the new data folder, e.g. from a USB drive, and run the same command. It skips the download and only verifies the checksums.
+Already have the data on another machine? Copy its `raw\` folder (with `robbins\`, `wac\` and `mare\` inside) into the new data folder, e.g. from a USB drive, and run the same command. It skips the download and only verifies the checksums.
 
 Check both loaded by redrawing the figures (saved to `docs/figures/`):
 

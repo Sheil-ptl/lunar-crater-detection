@@ -19,7 +19,7 @@ and transform, so there is a single conversion path for every grid.
 """
 
 import logging
-from functools import cache
+from functools import lru_cache
 
 import numpy as np
 import rasterio
@@ -39,7 +39,8 @@ logger = logging.getLogger(__name__)
 NODATA = 0
 
 
-@cache
+# Bounded for the same reason as geo/crs.py's transformer cache: one entry per tile.
+@lru_cache(maxsize=1024)
 def local_crs(lon_center_deg: float, lat_center_deg: float) -> CRS:
     """Stereographic CRS on the Moon's sphere, centred on (lon, lat) in degrees.
 

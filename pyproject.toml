@@ -7,12 +7,16 @@ requires-python = ">=3.12,<3.13"
 # Runtime dependencies are added in the task that first needs them,
 # so the environment stays small and fast to install early on.
 dependencies = [
+    "certifi>=2026.11.20",
+    "geopandas>=1.2.1",
     "matplotlib>=3.11.2",
     "pandas>=3.1.2",
     "pillow>=13.0.0",
+    "pyarrow>=26.0.1",
     "pyproj>=3.8.0",
     "pyyaml>=6.0.4",
     "rasterio>=1.5.2",
+    "shapely>=2.2.0",
 ]
 
 [dependency-groups]

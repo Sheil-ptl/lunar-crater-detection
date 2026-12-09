@@ -4,7 +4,7 @@ All conversions go through pyproj and rasterio. The Moon's radius is never typed
 by hand: it comes from the IAU 2015 definition that pyproj ships with.
 """
 
-from functools import cache
+from functools import cache, lru_cache
 
 import numpy as np
 from affine import Affine
@@ -31,7 +31,9 @@ def moon_radius_m() -> float:
     return moon_lonlat_crs().ellipsoid.semi_major_metre
 
 
-@cache
+# Bounded: every tile has its own CRS, so an unbounded cache would keep one
+# Transformer per tile (~50k for the full set). Recent ones are what get reused.
+@lru_cache(maxsize=1024)
 def _transformer(src: CRS, dst: CRS) -> Transformer:
     # always_xy=True means (lon, lat) / (x, y) order everywhere, regardless of
     # what axis order the CRS definition declares. Cached because building a

@@ -2,8 +2,11 @@
 
 import hashlib
 import logging
+import ssl
 import urllib.request
 from pathlib import Path
+
+import certifi
 
 from craters.config import get_data_dir
 
@@ -33,6 +36,17 @@ DATASETS = {
         "filename": "Lunar_LRO_LROC-WAC_Mosaic_global_100m_June2013.tif",
         "sha256": "87159ead1888ae31bb647e957ec60943022b707ec804cb5353a304575936fd55",
     },
+    # LROC mare boundary polygons (Nelson et al. 2014), lon -180..180, ±65° lat. 8.75 MB.
+    # Used to check each split has maria, and for maria vs highlands scores.
+    "mare": {
+        "url": (
+            "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/"
+            "SHAPEFILE/LROC_GLOBAL_MARE/LROC_GLOBAL_MARE_180.ZIP"
+        ),
+        "subdir": "mare",
+        "filename": "LROC_GLOBAL_MARE_180.ZIP",
+        "sha256": "a85073f6fe05a0b9b38db6cb1d2f667e51c134517debcd1f3b40fda9a58cde88",
+    },
 }
 
 _PROGRESS_STEP = 0.05  # log every 5% so a multi-GB download shows it's still alive
@@ -42,6 +56,11 @@ _CHUNK_BYTES = 1024 * 1024  # read 1 MB at a time so large files never sit fully
 # USGS servers answer 403 Forbidden to Python's default client name ("Python-urllib/3.x"),
 # so every request identifies itself with this project name instead.
 _USER_AGENT = "lunar-crater-detection-downloader/0.1"
+
+# Check HTTPS certificates against certifi's up-to-date bundle rather than the
+# machine's own store: an outdated root in the desktop's Windows store made the
+# LROC server's valid certificate look "expired". Same result on every machine.
+_SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
 
 
 def dataset_path(name: str) -> Path:
@@ -76,7 +95,10 @@ def download(name: str) -> Path:
         partial = path.with_name(path.name + ".part")
         logger.info("Downloading %s from %s", name, info["url"])
         request = urllib.request.Request(info["url"], headers={"User-Agent": _USER_AGENT})
-        with urllib.request.urlopen(request) as response, partial.open("wb") as f:
+        with (
+            urllib.request.urlopen(request, context=_SSL_CONTEXT) as response,
+            partial.open("wb") as f,
+        ):
             total_bytes = int(response.headers.get("Content-Length", 0))
             done_bytes, next_report = 0, _PROGRESS_STEP
             while chunk := response.read(_CHUNK_BYTES):

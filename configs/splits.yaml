@@ -1,0 +1,28 @@
+# Train / val / test regions (CLAUDE.md "Split by region, never by random tile").
+# Approved 2026-12-09 and fixed from then on; the test bands are never tuned on.
+#
+# Rule (src/craters/tiling/splits.py): a tile belongs to a split only if its
+# whole footprint is inside one of that split's bands, so tiles from different
+# splits never share a pixel. Tiles straddling a band edge, or reaching past
+# ±lat_limit_deg, are dropped.
+#
+# Why these bands: maria are almost all on the near side (~90°W-90°E) and the
+# far side is nearly all highlands, so val and test each get one near-side band
+# with maria plus one far-side highlands band. Edges were chosen so each split's
+# share of tiles on mare (LROC mare map) is close to that of all kept tiles.
+# Numbers: docs/figures/splits_summary.csv (made by scripts/plot_splits.py).
+#   - val near side [-85, -60]: western Procellarum, Grimaldi, edge of Orientale
+#     (a first try at [-65, -40] sat in the heart of Procellarum: ~55% mare).
+#   - test near side [20, 45]: Tranquillitatis, Nectaris, eastern Serenitatis.
+#   - far-side bands: heavily cratered highlands, the densest crater terrain.
+# Train is everything else, all the way round (about 73% of kept tiles).
+
+lat_limit_deg: 60
+
+held_out:
+  val:
+    - [-85, -60]
+    - [95, 120]
+  test:
+    - [20, 45]
+    - [150, 175]

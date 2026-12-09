@@ -18,6 +18,13 @@ Entries marked **(not read directly)** were found only through citations in othe
   - Used for: all Phase 1–2 imagery. 6.0 GB GeoTIFF, 109,164 × 54,582 px, equirectangular on the 1,737.4 km sphere. Downloaded 2026-12-08; SHA-256 recorded in `src/craters/data/download.py`.
   - Built from images taken at solar incidence angles of roughly 55–75° (low sun, long shadows). Worth mentioning when discussing shadow-related false positives.
 
+## Terrain (maria vs highlands)
+
+- **Nelson, D. M., Koeber, S. D., Daud, K., Robinson, M. S., Watters, T. R., Banks, M. E., & Williams, N. R. (2014).** Mapping lunar maria extents and lobate scarps using LROC image products. *45th Lunar and Planetary Science Conference*, abstract 2861. **(not read directly)**
+  - Used for: citing the mare boundary map (the citation its README asks for).
+- **Data: Global Mapping of Lunar Mare Boundaries (65N and 65S)**, LROC Team / Arizona State University, LROC RDR product `SHAPEFILE_LROC_GLOBAL_MARE`. <https://data.lroc.im-ldi.com/lroc/view_rdr/SHAPEFILE_LROC_GLOBAL_MARE>
+  - Used for: checking each train/val/test split has maria (`configs/splits.yaml`), and later the maria vs highlands scores. File `LROC_GLOBAL_MARE_180.ZIP` (8.75 MB, lon −180…180, 1,737.4 km sphere), downloaded 2026-12-09; SHA-256 recorded in `src/craters/data/download.py`. Digitised on the WAC 643 nm mosaic, a WAC band-ratio mosaic and a Clementine colour ratio at 1:200,000–1:500,000. 644 polygons, 7 invalid (repaired on load). The README writes the fields as `MARE_NAME, PERIMTR_KM, AREA_KM`; the file actually has `Perimtr_km, Area_km`.
+
 ## Projections and reprojection
 
 - **Snyder, J. P. (1987).** Map Projections: A Working Manual. *U.S. Geological Survey Professional Paper 1395.* <https://doi.org/10.3133/pp1395> **(not read directly)**

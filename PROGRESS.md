@@ -4,6 +4,27 @@ Newest entry first. Format: date, done, decisions and why (one bullet per choice
 
 ---
 
+## 2026-12-09 — Task 1.4a: train/val/test regions + mare map
+
+**Done:** LROC mare map added as dataset `mare` (`data/mare.py`: `load_mare`, `on_mare`). `tiling/splits.py` (`split_bands`, `assign_splits`). `configs/splits.yaml` (bands + the why). `scripts/plot_splits.py` → `docs/figures/splits.png` + `docs/figures/splits_summary.csv`. Bounded the per-tile caches (`lru_cache(1024)`). Added `geopandas`, `shapely`, `pyarrow`, `certifi`. 11 new tests (86 total). README setup and `references.md` updated.
+
+**Decisions and why (for explaining later):**
+- *Whole-footprint rule (not "tile centre in band" + a separate gap):* a tile is in a split only if every pixel is inside that split's band, so tiles from different splits can't share a pixel, by construction. Tiles straddling an edge are dropped. Tested by checking footprint polygons across a band edge never overlap.
+- *Two bands per held-out split (not one):* maria are almost all on the near side, the far side is nearly all dense highlands. One near-side band + one far-side band per split means test covers both terrains, so the headline number and the maria-vs-highlands numbers are honest. Cost: 8 band edges instead of 4 (more tiles dropped, still ~6%).
+- *Band edges chosen by measured mare share:* a 25° near-side band ranges from ~12% to ~63% mare, so edges matter. First val band [−65, −40] was the heart of Procellarum (val ended up ~30% mare); moved to [−85, −60] so train/val/test are all close to the overall share (see the summary CSV). Test kept at [20, 45] + [150, 175].
+- *Latitude limit applies to the whole tile:* a tile reaching past ±60° is dropped, same idea as the band rule.
+- *LROC mare map (not the USGS Unified Geologic Map):* made for exactly this (mare outlines only), digitised on the same WAC mosaic, 8.75 MB vs a 224 MB all-units archive; covers ±65° (our limit is ±60°).
+- *Repair invalid polygons on load (`make_valid`), logged:* 7 of 644 outlines cross themselves; point-in-polygon on those can give wrong answers.
+- *Speed shortcut in `assign_splits`:* a conservative box around each tile decides most tiles without projecting the footprint (6 min → 30 s). Tested to give identical results to the exact test, tile for tile.
+
+**Bugs caught:** (1) Python couldn't download from the LROC server: "certificate has expired". The server's certificate is valid (to Jan 2027); an outdated root in this desktop's Windows certificate store broke Python's chain check (curl uses Windows' own TLS and worked). Fixed by checking certificates against `certifi`'s bundle in `download.py`: verification stays on, same behaviour on every machine, SHA-256 still checks the file. (2) The mare README says `AREA_KM`; the file has `Area_km`. (3) First splits figure drew splits as faint dots, unreadable; now shaded bands + red dropped tiles.
+
+**Approved:** band edges approved by Sheil on 2026-12-09. They're the test regions: fixed from now on, never tuned on.
+
+**Next:** task 1.4b, build the full tile set: parallel workers, resumable, `craters.parquet`, `dataset.yaml` + split lists.
+
+---
+
 ## 2026-12-09 — Task 1.3: Robbins → tile labels (circles + YOLO boxes)
 
 **Done:** `tiling/labels.py` (`tile_labels`: Robbins → circles in tile pixels with size/edge rules; `yolo_lines` / `parse_yolo_lines`), `tiling/write.py` (PNG + YOLO `.txt` + `tiles.csv` + `craters.csv`), `scripts/make_tiles.py`, `scripts/plot_tile_labels.py`. Config: `label_min_km`, `label_max_km`, `min_visible_fraction`. Added `pillow`. 9 new tests (75 total). Dev set built: `processed/tiles/dev_copernicus` (28 tiles, 1,176 labels: 1,065 whole, 111 clipped, 106 edge craters dropped; 3.7 MB; ~8 s). Figure: `docs/figures/tile_labels.png` (mare, highlands, near Copernicus, 55°N).
