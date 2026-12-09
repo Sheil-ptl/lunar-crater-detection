@@ -1,5 +1,6 @@
-# Raw data and tiles are fetched by scripts/download_data.py, never committed
-data/
+# Raw data and tiles are fetched by scripts/download_data.py, never committed.
+# Leading slash = only the top-level data/ folder, not the src/craters/data/ code package.
+/data/
 
 # Model weights: published as a GitHub Release / Hugging Face Hub instead
 *.pt

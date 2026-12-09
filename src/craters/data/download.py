@@ -1,0 +1,75 @@
+"""Fetch raw datasets into <CRATERS_DATA_DIR>/raw/ and verify their checksums."""
+
+import hashlib
+import logging
+import urllib.request
+from pathlib import Path
+
+from craters.config import get_data_dir
+
+logger = logging.getLogger(__name__)
+
+# Every dataset the project uses, with the SHA-256 of the exact file we built
+# against. If the provider ever changes the file, the checksum check fails
+# loudly instead of results silently shifting between machines.
+DATASETS = {
+    "robbins": {
+        "url": (
+            "https://astrogeology.usgs.gov/ckan/dataset/f89f5478-b69a-486c-b9b5-30d7b0c5ad2b"
+            "/resource/c4f25cc2-4f8a-4207-a845-5e176da3ac5a/download/"
+            "lunar_crater_database_robbins_2018"
+        ),
+        "subdir": "robbins",
+        "filename": "lunar_crater_database_robbins_2018.zip",
+        "sha256": "694137e141138892555d0f976446875331d3317ea506ddf055d91b917ca307ab",
+    },
+}
+
+_CHUNK_BYTES = 1024 * 1024  # read 1 MB at a time so large files never sit fully in memory
+
+
+def dataset_path(name: str) -> Path:
+    """Where a dataset's raw file lives (or will live) on this machine."""
+    info = DATASETS[name]
+    return get_data_dir() / "raw" / info["subdir"] / info["filename"]
+
+
+def sha256_of(path: Path) -> str:
+    """SHA-256 hex digest of a file, read in chunks."""
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        while chunk := f.read(_CHUNK_BYTES):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def download(name: str) -> Path:
+    """Download one dataset if it's missing, then verify its checksum.
+
+    Returns the path to the verified file. Raises ValueError on a checksum mismatch.
+    """
+    info = DATASETS[name]
+    path = dataset_path(name)
+
+    if path.exists():
+        logger.info("%s already downloaded at %s", name, path)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Download to a temporary name first: if the connection drops halfway,
+        # a half-written file never sits at the real path looking finished.
+        partial = path.with_name(path.name + ".part")
+        logger.info("Downloading %s from %s", name, info["url"])
+        with urllib.request.urlopen(info["url"]) as response, partial.open("wb") as f:
+            while chunk := response.read(_CHUNK_BYTES):
+                f.write(chunk)
+        partial.replace(path)
+        logger.info("Saved %s (%.1f MB)", path, path.stat().st_size / 1e6)
+
+    actual = sha256_of(path)
+    if actual != info["sha256"]:
+        raise ValueError(
+            f"Checksum mismatch for {path}: expected {info['sha256']}, got {actual}. "
+            "Delete the file and download again; if it still fails, the source file changed."
+        )
+    logger.info("%s checksum OK", name)
+    return path
