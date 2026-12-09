@@ -29,7 +29,16 @@ cd lunar-crater-detection
 uv sync
 ```
 
-**3. Check it works:**
+**3. Choose a data folder.** Downloaded data and tiles are large (~50 GB later) and never go in git, so they live outside the repo. Create a folder anywhere with enough space and point `CRATERS_DATA_DIR` at it. `setx` makes this permanent; open a new terminal afterwards so it takes effect:
+
+```
+mkdir C:\path\to\craters_data
+setx CRATERS_DATA_DIR "C:\path\to\craters_data"
+```
+
+Check it in the new terminal with `echo $env:CRATERS_DATA_DIR`.
+
+**4. Check it works:**
 
 ```
 uv run pytest

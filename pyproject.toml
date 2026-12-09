@@ -6,7 +6,9 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 # Runtime dependencies are added in the task that first needs them,
 # so the environment stays small and fast to install early on.
-dependencies = []
+dependencies = [
+    "pyyaml>=6.0.4",
+]
 
 [dependency-groups]
 dev = [

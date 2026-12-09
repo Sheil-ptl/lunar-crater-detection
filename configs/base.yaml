@@ -1,0 +1,11 @@
+# Settings shared by every experiment. Experiment configs (e.g. phase1_yolo.yaml)
+# will use the same keys and add their own.
+
+# Seeds Python, NumPy and PyTorch so a run repeats exactly.
+seed: 42
+
+# Experiment tracking: "none" or "wandb". Off by default so the repo runs
+# without a Weights & Biases account; results/ is the source of truth either way.
+tracking: none
+
+log_level: INFO

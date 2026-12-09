@@ -4,6 +4,20 @@ Newest entry first. Format: date, done, decisions, open/unfinished, next.
 
 ---
 
+## 2026-12-08 — Task 0.2: config, logging, data folder
+
+**Done:** `src/craters/config.py` (`load_config`, `get_data_dir`), `src/craters/log.py` (`setup_logging`), `configs/base.yaml` (seed, tracking, log_level), `tests/test_config.py` (6 tests, all pass). Added `pyyaml`. README now has a step for setting `CRATERS_DATA_DIR`.
+
+**Decisions:**
+- Configs load as plain dicts; no inheritance/merging until a second config needs it.
+- Laptop data folder: `moon_project/craters_data` (next to the repo, outside git), set with `setx`.
+- README "Set up on a new machine" is updated in every task that adds a setup step.
+- Seeding code waits for torch; the seed value is already in the config.
+
+**Next:** task 0.3, download and load Robbins, convert to the crater schema, size histogram.
+
+---
+
 ## 2026-12-08 — Task 0.1: repo setup
 
 **Done:** git repo in `lunar/` (branch `main`, remote `Sheil-ptl/lunar-crater-detection`). uv installed on the laptop; Python 3.12 pinned. `pyproject.toml` (package `craters`, src layout, ruff + pytest config), `.gitignore`, README stub, one smoke test. `pytest` and `ruff` pass.
