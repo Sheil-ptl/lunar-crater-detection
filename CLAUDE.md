@@ -37,7 +37,7 @@ Full-scale project, built a little every day; timeline is flexible.
 
 **Rules:**
 - **Raw data never goes in git.** `scripts/download_data.py` fetches everything into `data/raw/` and verifies checksums. Derived tiles go in `data/processed/`.
-- **Projections matter.** The global mosaics are equirectangular, so craters stretch east–west by 1/cos(lat) (2× at 60°). **Every tile, for every model, is reprojected to a local projection centered on that tile** (e.g. orthographic or stereographic) before training or inference, so craters stay round and pixel scale is uniform. Detections are converted back to lat/lon through the same transform. This lives in one place: the tiling code.
+- **Projections matter.** The global mosaics are equirectangular, so craters stretch east–west by 1/cos(lat) (2× at 60°). **Every tile, for every model, is reprojected to a local projection centered on that tile** (stereographic: it maps circles to exact circles; `geo/local.py`) before training or inference, so craters stay round and pixel scale is uniform. Detections are converted back to lat/lon through the same transform. This lives in one place: the tiling code.
 - **Latitude limit:** Phases 1–2 stay within ±60°. The limit is about low sun angle and long shadows near the poles, not shape. The poles are a later add-on using polar stereographic mosaics plus LOLA elevation, which isn't affected by lighting.
 - **Coordinates:** catalogs use planetocentric lat/lon in degrees, east-positive longitude in −180…180, and diameter in km. Convert Robbins' columns to this on load and nowhere else.
 - **Split by region, never by random tile.** Train, validation and test are separate longitude bands (or held-out regions), so neighboring tiles can't leak between splits. The test regions are fixed once and never tuned on.
@@ -287,7 +287,7 @@ Run `pytest` and `ruff` before every commit.
 
 ## Status & roadmap
 
-**Current status:** Phase 0 done (0.4: WAC download + reader, first map figure). Next task: 1.1. (Update this line whenever a task finishes.)
+**Current status:** Phase 1 started (1.1: per-tile stereographic reprojection + round-trip tests). Next task: 1.2. (Update this line whenever a task finishes.)
 
 Each task is sized for about one session and ends with something that runs, a test that passes or a figure.
 
@@ -298,7 +298,7 @@ Each task is sized for about one session and ends with something that runs, a te
 - [x] 0.4 WAC mosaic: download with checksums, open with rasterio. **First figure: a WAC region with Robbins craters overlaid.**
 
 ### Phase 1: YOLO baseline (1–20 km, single scale)
-- [ ] 1.1 `geo/`: local reprojection of a tile, pixel ↔ lat/lon. Round-trip tests.
+- [x] 1.1 `geo/`: local reprojection of a tile, pixel ↔ lat/lon. Round-trip tests.
 - [ ] 1.2 `tiling/`: 512 px tiles at 50% overlap over a small region. Figure: tile grid on the map.
 - [ ] 1.3 Labels: Robbins → YOLO boxes per tile (1–20 km). Figure: boxes drawn on sample tiles to check them by eye.
 - [ ] 1.4 Choose train/val/test regions (longitude bands, maria and highlands in each). Write down why. Build the full tile set.

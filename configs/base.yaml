@@ -9,3 +9,12 @@ seed: 42
 tracking: none
 
 log_level: INFO
+
+# Tiles (CLAUDE.md "Tiling"). Each tile is reprojected to a stereographic map
+# centred on itself, so craters are round and pixels are the same size everywhere.
+# 512 px at 100 m/px (the WAC's own resolution) = 51.2 km across.
+tile_size_px: 512
+pixel_size_m: 100
+# Bilinear: smooth, and doesn't add bright/dark halos beside sharp crater rims
+# the way cubic or lanczos can.
+resampling: bilinear

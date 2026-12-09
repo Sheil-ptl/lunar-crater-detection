@@ -4,6 +4,26 @@ Newest entry first. Format: date, done, decisions, open/unfinished, next.
 
 ---
 
+## 2026-12-09 — Task 1.1: per-tile local reprojection
+
+**Done:** `geo/local.py`: `local_crs` (stereographic centred on a tile), `tile_transform` (pixel ↔ metres, centre at pixel 256,256), `reproject_tile` (WAC → 512×512 local tile). Pixel ↔ lat/lon reuses `crs.py`'s functions with the tile's CRS, so there's one conversion path for every grid. Tile settings in `configs/base.yaml`. Pixel-space gridline/scale-bar helpers in `eval/plots.py`. 21 new tests (48 total). Figure: `docs/figures/local_reprojection.png` (55.5°N, 154°E: mosaic vs tile). Real WAC tile: ~0.1–0.8 s each.
+
+**Decisions and why (for explaining later):**
+- *Why reproject at all:* WAC pixels are 100 m north-south but only 100·cos(lat) m east-west, so craters are stretched 1/cos(lat) (1.77× at 55.5°). A model would see the same crater differently at every latitude.
+- *Why stereographic (not orthographic):* it's conformal, so any circle on the sphere comes out as an exact circle. Craters are round by construction, not just close to round. Scale grows by 1 + (dist/2R)² away from the centre: +0.011% at a tile corner (~0.01 px on a 100 px crater). Orthographic would also be fine at this size, but "exactly round" is easier to defend and to test.
+- *Why centre each tile on its own point:* distortion grows with distance from the projection centre, so a per-tile centre keeps it at its minimum. North is straight up at the centre.
+- *Why 100 m/px:* the WAC's native resolution; no invented detail, no thrown-away detail.
+- *Why bilinear:* smooth, and doesn't add bright/dark halos next to sharp rims the way cubic/lanczos can (halos could look like rims to a model).
+- *Why keep uint8, 0 = no data:* same as the WAC; a tile with missing pixels logs a warning instead of passing silently.
+
+**Bug caught:** tiles crossing lon ±180° came out smeared. GDAL guesses the resampling scale from the width of the mosaic it reads; that window is the whole mosaic for such tiles, so it guessed ~40× downsampling and widened its filter. Fixed by passing the true scale (`XSCALE`/`YSCALE`, measured from the ground size of one mosaic pixel at the tile centre; for the WAC that's cos(lat) and 1). Test: a dot painted just across the line lands within 0.5 px of where the projection says.
+
+**Tests check:** tile centre → pixel (256, 256); pixel → lat/lon → pixel round trip (1e-6 px) from equator to ±60° and across ±180°; every neighbouring pixel pair is 100 m apart (±0.02%) across the tile; a 10 km crater at 55°N is round (ratio 1 ± 1e-4) and 100 px wide in the tile but 1.75× wide in the mosaic; synthetic-mosaic reprojection places dots correctly (no 6 GB file needed).
+
+**Next:** task 1.2, 512 px tiles at 50% overlap over a small region + tile-grid figure.
+
+---
+
 ## 2026-12-09 — Desktop set up
 
 **Done:** followed README "Set up on a new machine" on the desktop. Repo at `Desktop\moon_project\lunar-crater-detection`, `uv sync`, data folder `D:\craters_data` (C: has only ~23 GB free) set with `setx`. Downloaded Robbins + WAC; both checksums match. 27 tests + ruff pass. Both figures redrawn: PNGs byte-identical to the laptop's, so the data and code agree across machines.

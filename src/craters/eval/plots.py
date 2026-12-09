@@ -119,6 +119,81 @@ def add_north_arrow(ax: plt.Axes, x_frac: float = 0.93, y_frac: float = 0.86) ->
     )
 
 
+def add_scale_bar_px(
+    ax: plt.Axes, length_px: float, label: str, x_frac: float = 0.05, y_frac: float = 0.06
+) -> None:
+    """Draw a horizontal scale bar length_px long on an image drawn in pixel coordinates.
+
+    The caller works out how many pixels the distance spans, since that depends
+    on the image's projection (e.g. 100 px = 10 km in a 100 m/px local tile).
+    """
+    x_lim, y_lim = ax.get_xlim(), ax.get_ylim()
+    # ylim[0] is the bottom of the axes even when the y axis is flipped for an image.
+    x_start = x_lim[0] + x_frac * (x_lim[1] - x_lim[0])
+    y_bar = y_lim[0] + y_frac * (y_lim[1] - y_lim[0])
+    ax.plot(
+        [x_start, x_start + length_px],
+        [y_bar, y_bar],
+        color="white",
+        linewidth=3,
+        solid_capstyle="butt",
+        path_effects=_OUTLINE,
+    )
+    ax.text(
+        x_start + length_px / 2,
+        y_bar + 0.015 * (y_lim[1] - y_lim[0]),
+        label,
+        ha="center",
+        va="bottom",
+        color="white",
+        fontsize=10,
+        path_effects=_OUTLINE,
+    )
+
+
+def add_graticule_px(
+    ax: plt.Axes,
+    lonlat_to_px,
+    lon_lines_deg,
+    lat_lines_deg,
+    width_px: int,
+    height_px: int,
+) -> None:
+    """Draw lat/lon gridlines on an image in pixel coordinates, labelled on the axes.
+
+    lonlat_to_px(lon_deg, lat_deg) -> (x_px, y_px) converts for this image. Lines
+    are drawn through many points, so they bend if the projection bends them.
+    Longitudes are labelled where they cross the bottom edge, latitudes where
+    they cross the left edge.
+    """
+    ax.grid(False)  # the pixel-axis grid would be straight lines in the wrong places
+    lat_span = np.linspace(min(lat_lines_deg) - 5, max(lat_lines_deg) + 5, 400)
+    lon_span = np.linspace(min(lon_lines_deg) - 5, max(lon_lines_deg) + 5, 400)
+    line_style = {"color": "white", "alpha": 0.35, "linewidth": 0.6}
+
+    x_ticks, x_labels = [], []
+    for lon_deg in lon_lines_deg:
+        x_px, y_px = lonlat_to_px(np.full_like(lat_span, lon_deg), lat_span)
+        ax.plot(x_px, y_px, **line_style)
+        # y grows southward as lat falls; reverse so np.interp gets increasing y.
+        x_ticks.append(np.interp(height_px, y_px[::-1], x_px[::-1]))
+        x_labels.append(_format_lon(lon_deg))
+
+    y_ticks, y_labels = [], []
+    for lat_deg in lat_lines_deg:
+        x_px, y_px = lonlat_to_px(lon_span, np.full_like(lon_span, lat_deg))
+        ax.plot(x_px, y_px, **line_style)
+        y_ticks.append(np.interp(0, x_px, y_px))
+        y_labels.append(_format_lat(lat_deg))
+
+    ax.set_xticks(x_ticks, x_labels)
+    ax.set_yticks(y_ticks, y_labels)
+    ax.set_xlim(0, width_px)
+    ax.set_ylim(height_px, 0)
+    ax.set_xlabel("Longitude")
+    ax.set_ylabel("Latitude")
+
+
 def add_scale_bar(
     ax: plt.Axes, length_km: float, x_frac: float = 0.05, y_frac: float = 0.05
 ) -> None:

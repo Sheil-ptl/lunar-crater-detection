@@ -18,6 +18,13 @@ Entries marked **(not read directly)** were found only through citations in othe
   - Used for: all Phase 1–2 imagery. 6.0 GB GeoTIFF, 109,164 × 54,582 px, equirectangular on the 1,737.4 km sphere. Downloaded 2026-12-08; SHA-256 recorded in `src/craters/data/download.py`.
   - Built from images taken at solar incidence angles of roughly 55–75° (low sun, long shadows). Worth mentioning when discussing shadow-related false positives.
 
+## Projections and reprojection
+
+- **Snyder, J. P. (1987).** Map Projections: A Working Manual. *U.S. Geological Survey Professional Paper 1395.* <https://doi.org/10.3133/pp1395> **(not read directly)**
+  - Used for: the stereographic projection's properties behind the per-tile local map (conformal, maps circles on the sphere to circles, scale factor 2 / (1 + cos c) at angular distance c from the centre).
+- **GDAL warp options (`XSCALE`, `YSCALE`)**, GDAL documentation, `GDALWarpOptions::papszWarpOptions`. <https://gdal.org/en/stable/api/gdalwarp_cpp.html>
+  - Used for: fixing the resampling scale in `reproject_tile` (`src/craters/geo/local.py`). Without it GDAL estimates the scale from the source window, which spans the whole mosaic for tiles crossing lon ±180° and blurs them.
+
 ## Matching criteria (Evaluation section of CLAUDE.md)
 
 ### DeepMoon criterion: `Δcenter² / r_min² < 1.8` and `|Δr| / r_min < 1.0`
