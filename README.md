@@ -11,11 +11,29 @@ Detects lunar craters in LRO Wide Angle Camera imagery and outputs a georeferenc
 - Phase 2: U-Net rim segmentation + circle fitting, multi-scale for larger craters
 - Every model is scored on held-out regions with precision, recall, F1, and location/diameter error
 
-## Setup
+## Set up on a new machine
 
-Requires [uv](https://docs.astral.sh/uv/).
+Tested on Windows 11 (PowerShell). The same steps work on Linux/macOS with the uv install command from the [uv docs](https://docs.astral.sh/uv/getting-started/installation/).
+
+**1. Prerequisites:** [git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). Install uv, then restart the terminal so `uv` is found:
 
 ```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+**2. Clone and install.** uv downloads Python 3.12 if needed and creates `.venv/` with the exact versions from `uv.lock`:
+
+```
+git clone https://github.com/Sheil-ptl/lunar-crater-detection.git
+cd lunar-crater-detection
 uv sync
-uv run pytest
 ```
+
+**3. Check it works:**
+
+```
+uv run pytest
+uv run ruff check .
+```
+
+Both should pass with no errors.
