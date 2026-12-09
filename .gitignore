@@ -1,0 +1,36 @@
+# Raw data and tiles are fetched by scripts/download_data.py, never committed
+data/
+
+# Model weights: published as a GitHub Release / Hugging Face Hub instead
+*.pt
+*.pth
+*.ckpt
+*.onnx
+runs/
+
+# Full catalogs are released, not committed (small metrics/figures in results/ are kept)
+results/**/catalog*.csv
+results/**/catalog*.gpkg
+
+# Experiment tracking
+wandb/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Secrets
+.env

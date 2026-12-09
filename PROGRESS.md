@@ -1,0 +1,38 @@
+# Progress log
+
+Newest entry first. Format: date, done, decisions, open/unfinished, next.
+
+---
+
+## 2026-12-08 — Task 0.1: repo setup
+
+**Done:** git repo in `lunar/` (branch `main`, remote `Sheil-ptl/lunar-crater-detection`). uv installed on the laptop; Python 3.12 pinned. `pyproject.toml` (package `craters`, src layout, ruff + pytest config), `.gitignore`, README stub, one smoke test. `pytest` and `ruff` pass.
+
+**Decisions:**
+- Repo root is `lunar/` (the outer `moon_project/` is just a folder).
+- Runtime dependencies get added in the task that first needs them; PyTorch + CUDA index setup waits until the first model task.
+
+**Open:** confirm 3060 VRAM (assumed 12 GB). uv still needs installing on the desktop.
+
+**Next:** task 0.2, config loader + logging + `CRATERS_DATA_DIR`.
+
+---
+
+## 2026-12-08 — Project planning (CLAUDE.md)
+
+**Done:** Wrote CLAUDE.md section by section. No code yet.
+
+**Decisions:**
+- Imagery: LROC WAC 100 m/px. LOLA elevation is a later add-on; poles are a later add-on; Mars is the stretch goal.
+- Every tile is reprojected to a local projection centered on it (craters stay round). Phases 1–2 stay within ±60° because of polar lighting.
+- Phase 1 cap: single scale, craters 1–20 km, 512 px tiles at 50% overlap. The multi-scale pyramid comes in Phase 2.
+- Phase 2 circle fitting in stages: template matching → least-squares refinement → Hough (all three are kept).
+- Evaluation reports three matching criteria: strict (headline), IoU ≥ 0.5 + mAP, DeepMoon (only for the DeepMoon comparison). 100 false positives hand-checked per model.
+- Tools: uv, Python 3.12, rasterio/pyproj (no system GDAL), Ultralytics YOLO, segmentation_models_pytorch, W&B (off by default).
+- Hardware: desktop RTX 3060 = training, laptop 3050 Ti (4 GB) = development, Kaggle = overflow.
+- Git: commit to main, branch only for risky work, `feat/`-style prefixes.
+- LinkedIn: one post near the end. Write-ups also go on the portfolio site once it's live.
+
+**Open:** confirm 3060 VRAM (assumed 12 GB).
+
+**Next:** task 0.1, setting up the repo.

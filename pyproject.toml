@@ -1,0 +1,36 @@
+[project]
+name = "craters"
+version = "0.1.0"
+description = "Lunar crater detection in LRO imagery, validated against the Robbins (2018) crater database."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# Runtime dependencies are added in the task that first needs them,
+# so the environment stays small and fast to install early on.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+# src/ layout: the package lives in src/craters, so tests import the
+# installed package rather than whatever happens to be in the working directory.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/craters"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: pyflakes + pycodestyle errors, I: import order, UP: modern syntax,
+# B: likely bugs, N: naming. Kept small so warnings stay meaningful.
+select = ["E", "F", "I", "UP", "B", "N"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
