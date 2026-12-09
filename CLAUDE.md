@@ -215,7 +215,7 @@ Run `pytest` and `ruff` before every commit.
 - Seeds are set from the config (Python, NumPy, PyTorch) so runs repeat.
 
 **Figures:**
-- One plotting helper in `src/craters/eval/` sets the style. Every figure is saved as PNG + SVG.
+- One plotting helper in `src/craters/eval/` sets the style. Every figure is saved as PNG + SVG, except map figures with imagery: PNG only (an SVG just embeds the raster, ~9 MB for one WAC region).
 - Colorblind-safe colors and units on every axis.
 - **Map figures get a scale bar, north arrow and lat/lon gridlines.** Geospatial reviewers look for this.
 
@@ -284,7 +284,7 @@ Run `pytest` and `ruff` before every commit.
 
 ## Status & roadmap
 
-**Current status:** 0.3 done (Robbins download + loader, size figure). Next task: 0.4. (Update this line whenever a task finishes.)
+**Current status:** Phase 0 done (0.4: WAC download + reader, first map figure). Next task: 1.1. (Update this line whenever a task finishes.)
 
 Each task is sized for about one session and ends with something that runs, a test that passes or a figure.
 
@@ -292,7 +292,7 @@ Each task is sized for about one session and ends with something that runs, a te
 - [x] 0.1 Repo: `uv init`, `pyproject.toml`, ruff, pytest, `.gitignore`, README stub. First commit.
 - [x] 0.2 Config loader (YAML), logging helper, `CRATERS_DATA_DIR`. One test.
 - [x] 0.3 Robbins: download, load, convert to the crater schema. Tests for the column conversion. Figure: crater size histogram.
-- [ ] 0.4 WAC mosaic: download with checksums, open with rasterio. **First figure: a WAC region with Robbins craters overlaid.**
+- [x] 0.4 WAC mosaic: download with checksums, open with rasterio. **First figure: a WAC region with Robbins craters overlaid.**
 
 ### Phase 1: YOLO baseline (1–20 km, single scale)
 - [ ] 1.1 `geo/`: local reprojection of a tile, pixel ↔ lat/lon. Round-trip tests.

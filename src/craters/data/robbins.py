@@ -17,9 +17,7 @@ logger = logging.getLogger(__name__)
 
 # The CSV sits inside the downloaded zip; pandas reads it from there directly,
 # so the 238 MB file never needs unpacking.
-CSV_IN_ZIP = (
-    "lunar_crater_database_robbins_2018_bundle/data/lunar_crater_database_robbins_2018.csv"
-)
+CSV_IN_ZIP = "lunar_crater_database_robbins_2018_bundle/data/lunar_crater_database_robbins_2018.csv"
 
 # Robbins fits both a circle and an ellipse to each rim. Our models output
 # circles, so we compare against the circle fit.

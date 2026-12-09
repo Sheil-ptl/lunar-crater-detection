@@ -4,6 +4,20 @@ Newest entry first. Format: date, done, decisions, open/unfinished, next.
 
 ---
 
+## 2026-12-08 — Task 0.4: WAC mosaic + first map figure (Phase 0 done)
+
+**Done:** WAC mosaic downloaded (6.0 GB, SHA-256 recorded). `data/wac.py` (`open_wac` checks the radius against IAU 2015; `read_region` cuts a lon/lat window). `geo/crs.py` (Moon CRS from pyproj, lon/lat ↔ map ↔ pixel, true-on-sphere circles and scale-bar distances via `Geod`). Map helpers in `eval/plots.py` (gridlines, north arrow, scale bar). 10 geo tests (27 total). Figure: `docs/figures/wac_robbins_copernicus.png`, 3,759 Robbins craters (1–20 km) around Copernicus, lined up with the imagery.
+
+**Facts:** the WAC GeoTIFF is untiled (1-row strips), uncompressed, uint8, nodata 0, equirectangular on the 1,737.4 km sphere. Reading a 3,000 px region from local disk takes about 1 s, so no conversion needed.
+
+**Decisions:** download the full mosaic rather than stream it (reproducible, fast). Map figures with imagery are PNG only (the SVG was 8.8 MB); noted in CLAUDE.md. Switched `transform * xy` to `transform @ xy` (affine deprecation).
+
+**Noticed:** few Robbins craters on Copernicus's ejecta and floor. Likely real (a young surface buried older craters), so worth a sentence in the write-up rather than a "Robbins gap".
+
+**Next:** task 1.1, local reprojection of a tile (craters round, uniform pixel scale) + round-trip tests.
+
+---
+
 ## 2026-12-08 — Task 0.3: Robbins database
 
 **Done:** `data/download.py` (dataset list with URL + SHA-256, download-if-missing, checksum check), `data/robbins.py` (`load_robbins` reads the CSV straight from the zip into the crater schema), `eval/plots.py` (style + PNG/SVG saving), `scripts/download_data.py`, `scripts/plot_robbins_sizes.py`. 10 new tests (17 total). Figure: `docs/figures/robbins_size_distribution.png`.

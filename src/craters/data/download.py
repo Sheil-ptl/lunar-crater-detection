@@ -23,7 +23,19 @@ DATASETS = {
         "filename": "lunar_crater_database_robbins_2018.zip",
         "sha256": "694137e141138892555d0f976446875331d3317ea506ddf055d91b917ca307ab",
     },
+    # LROC WAC global morphologic mosaic, 100 m/px, equirectangular. ~6 GB.
+    "wac": {
+        "url": (
+            "https://planetarymaps.usgs.gov/mosaic/"
+            "Lunar_LRO_LROC-WAC_Mosaic_global_100m_June2013.tif"
+        ),
+        "subdir": "wac",
+        "filename": "Lunar_LRO_LROC-WAC_Mosaic_global_100m_June2013.tif",
+        "sha256": "87159ead1888ae31bb647e957ec60943022b707ec804cb5353a304575936fd55",
+    },
 }
+
+_PROGRESS_STEP = 0.05  # log every 5% so a multi-GB download shows it's still alive
 
 _CHUNK_BYTES = 1024 * 1024  # read 1 MB at a time so large files never sit fully in memory
 
@@ -60,8 +72,16 @@ def download(name: str) -> Path:
         partial = path.with_name(path.name + ".part")
         logger.info("Downloading %s from %s", name, info["url"])
         with urllib.request.urlopen(info["url"]) as response, partial.open("wb") as f:
+            total_bytes = int(response.headers.get("Content-Length", 0))
+            done_bytes, next_report = 0, _PROGRESS_STEP
             while chunk := response.read(_CHUNK_BYTES):
                 f.write(chunk)
+                done_bytes += len(chunk)
+                if total_bytes and done_bytes / total_bytes >= next_report:
+                    logger.info(
+                        "  %s: %.0f%% of %.1f GB", name, 100 * next_report, total_bytes / 1e9
+                    )
+                    next_report += _PROGRESS_STEP
         partial.replace(path)
         logger.info("Saved %s (%.1f MB)", path, path.stat().st_size / 1e6)
 

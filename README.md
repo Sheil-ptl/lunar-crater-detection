@@ -50,15 +50,19 @@ Both should pass with no errors.
 **5. Download the data.** Files go into `$CRATERS_DATA_DIR/raw/` and are checked against known SHA-256 checksums, so every machine has identical copies. Re-running skips files that are already there.
 
 ```
-uv run python scripts/download_data.py --datasets robbins
+uv run python scripts/download_data.py --datasets robbins wac
 ```
 
 | Dataset | Size | Source |
 |---|---|---|
 | `robbins`: Robbins (2018) lunar crater database, 1.3 M craters | 96 MB zip | [USGS Astrogeology](https://astrogeology.usgs.gov/search/map/moon_crater_database_v1_robbins) |
+| `wac`: LROC WAC global mosaic, 100 m/px | **6.0 GB** GeoTIFF | [USGS Astrogeology](https://astrogeology.usgs.gov/search/map/moon_lro_lroc_wac_global_morphology_mosaic_100m) |
 
-Check it loaded by redrawing the crater size figure (saved to `docs/figures/`):
+The WAC download takes a while (progress is logged every 5%). If it's interrupted, delete the leftover `.part` file and run the command again.
+
+Check both loaded by redrawing the figures (saved to `docs/figures/`):
 
 ```
 uv run python scripts/plot_robbins_sizes.py
+uv run python scripts/plot_wac_region.py
 ```

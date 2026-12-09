@@ -9,7 +9,9 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "matplotlib>=3.11.2",
     "pandas>=3.1.2",
+    "pyproj>=3.8.0",
     "pyyaml>=6.0.4",
+    "rasterio>=1.5.2",
 ]
 
 [dependency-groups]

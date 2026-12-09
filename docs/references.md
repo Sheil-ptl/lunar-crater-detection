@@ -10,6 +10,14 @@ Entries marked **(not read directly)** were found only through citations in othe
 - **Data: Robbins (2018) lunar crater database**, USGS Astrogeology Science Center (PDS4 bundle `lunar_crater_database_robbins_2018_bundle`). <https://astrogeology.usgs.gov/search/map/moon_crater_database_v1_robbins>
   - Used for: the label file itself. 96 MB zip, 1,296,796 craters. Downloaded 2026-12-08; SHA-256 recorded in `src/craters/data/download.py`. Column meanings (planetocentric lat, positive-east lon 0–360) come from the PDS label inside the zip.
 
+## Imagery
+
+- **Speyerer, E. J., Robinson, M. S., Denevi, B. W., & LROC Science Team (2011).** Lunar Reconnaissance Orbiter Camera global morphological map of the Moon. *42nd Lunar and Planetary Science Conference*, abstract 2387. <https://www.lpi.usra.edu/meetings/lpsc2011/pdf/2387.pdf>
+  - Used for: citing the WAC mosaic (USGS asks users to cite this).
+- **Data: Moon LRO LROC WAC Global Morphology Mosaic 100m (June 2013)**, LROC Team / Arizona State University, published by USGS Astrogeology. <https://astrogeology.usgs.gov/search/map/moon_lro_lroc_wac_global_morphology_mosaic_100m>
+  - Used for: all Phase 1–2 imagery. 6.0 GB GeoTIFF, 109,164 × 54,582 px, equirectangular on the 1,737.4 km sphere. Downloaded 2026-12-08; SHA-256 recorded in `src/craters/data/download.py`.
+  - Built from images taken at solar incidence angles of roughly 55–75° (low sun, long shadows). Worth mentioning when discussing shadow-related false positives.
+
 ## Matching criteria (Evaluation section of CLAUDE.md)
 
 ### DeepMoon criterion: `Δcenter² / r_min² < 1.8` and `|Δr| / r_min < 1.0`
