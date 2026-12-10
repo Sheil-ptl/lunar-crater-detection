@@ -69,3 +69,18 @@ Check both loaded by redrawing the figures (saved to `docs/figures/`):
 uv run python scripts/plot_robbins_sizes.py
 uv run python scripts/plot_wac_region.py
 ```
+
+**6. Check the GPU.** `uv sync` installs PyTorch built for CUDA 13.2 (from PyTorch's own package index, set in `pyproject.toml`). The CUDA runtime comes inside the package, so no CUDA toolkit install is needed, only a recent NVIDIA driver: `nvidia-smi` should show a CUDA version of 13.2 or higher (update the driver from [NVIDIA](https://www.nvidia.com/drivers) if not). Then:
+
+```
+nvidia-smi
+uv run python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+It should print `True` and the GPU's name. The first training run also downloads the pretrained YOLO weights (a few MB) into `$CRATERS_DATA_DIR\models\`.
+
+**7. Optional: Weights & Biases.** Training logs to W&B only when a config says `tracking: wandb` (the default is `none`, and everything works without an account). To use it, create a free account at [wandb.ai](https://wandb.ai), then log in once per machine and paste the API key when asked:
+
+```
+uv run wandb login
+```

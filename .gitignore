@@ -9,6 +9,9 @@
 *.onnx
 runs/
 
+# Debug runs only check that training works; their numbers mean nothing.
+results/*debug*/
+
 # Full catalogs are released, not committed (small metrics/figures in results/ are kept)
 results/**/catalog*.csv
 results/**/catalog*.gpkg

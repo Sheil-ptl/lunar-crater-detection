@@ -37,6 +37,15 @@ Entries marked **(not read directly)** were found only through citations in othe
 - **Ultralytics YOLO detection dataset format**, Ultralytics documentation. <https://docs.ultralytics.com/datasets/detect/>
   - Used for: the label files written by `make_tiles.py` (`src/craters/tiling/labels.py`): one `.txt` per image, one line per object, `class x_centre y_centre width height` as fractions of the image size; an empty file means no objects.
 
+## Training
+
+- **Ultralytics YOLO (YOLO26), version 8.4**, Ultralytics. Code: <https://github.com/ultralytics/ultralytics>, docs: <https://docs.ultralytics.com/>
+  - Used for: the Phase 1 detector (`src/craters/models/yolo/train.py`), fine-tuned from Ultralytics' COCO-pretrained `yolo26n.pt` / `yolo26s.pt` weights (downloaded from the repository's GitHub releases). Training settings and their defaults: <https://docs.ultralytics.com/modes/train/>
+- **PyTorch**, with CUDA wheels from <https://download.pytorch.org/whl/cu132>. <https://pytorch.org/>
+  - Used for: training (through Ultralytics) on the GPU.
+- **Weights & Biases.** <https://wandb.ai/>
+  - Used for: optional training-curve logging (`tracking: wandb` in a config), through Ultralytics' built-in integration.
+
 ## Matching criteria (Evaluation section of CLAUDE.md)
 
 ### DeepMoon criterion: `Δcenter² / r_min² < 1.8` and `|Δr| / r_min < 1.0`

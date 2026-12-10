@@ -1,0 +1,48 @@
+# Quick check that YOLO training works end to end (task 1.5): a few hundred
+# tiles, a few epochs, minutes not hours. The numbers it gives mean nothing;
+# what matters is that it runs, logs and saves correctly. Runs on the laptop
+# (4 GB) or the desktop alike.
+#   uv run python scripts/train.py --config configs/phase1_yolo_debug.yaml
+
+run_name: phase1_yolo_debug
+seed: 42
+log_level: INFO
+
+# "none" or "wandb". Off by default so the repo trains without an account.
+tracking: none
+wandb_project: lunar-crater-detection
+
+# Tile set built by make_tiles.py (processed/tiles/<tile_set>/). Training only
+# ever sees train + val; test tiles are never listed (tiling/subset.py).
+tile_set: phase1
+# A seeded random subset of the set's tiles; null = the whole split.
+subset:
+  name: debug
+  train: 300
+  val: 100
+
+# Pretrained weights, downloaded once to <CRATERS_DATA_DIR>/models/. YOLO26 is
+# the current Ultralytics model (8.4); nano is the smallest, fine for a check.
+model: yolo26n.pt
+
+# Passed unchanged to Ultralytics' train(); anything not listed uses its
+# default. Image size comes from the tile set itself (512 px).
+yolo:
+  epochs: 5
+  batch: 8              # fits the laptop's 4 GB too
+  amp: true             # mixed precision (CLAUDE.md: always)
+  workers: 4
+  # Detections kept per tile. Ultralytics' training default is 300, but the
+  # busiest phase1 tile has 338 labelled craters (16 tiles have > 300), so 300
+  # would cap recall on exactly those tiles.
+  max_det: 1000
+  # Last N epochs without mosaic. Default 10 would switch mosaic off for this
+  # whole 5-epoch run; 2 means both modes get exercised.
+  close_mosaic: 2
+  # Augmentation choices (see PROGRESS 1.5; revisit in 1.6):
+  scale: 0.0            # no zoom: zooming would turn a labelled 15 km crater into an
+                        # "unlabelled" 25 km one and break the 1-20 km size rule
+  fliplr: 0.5           # mirror east-west: sun comes from either side across the mosaic
+  flipud: 0.5           # mirror north-south: craters have no up or down
+  hsv_h: 0.0            # grayscale imagery: hue and saturation changes do nothing
+  hsv_s: 0.0

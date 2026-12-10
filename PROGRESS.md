@@ -4,6 +4,31 @@ Newest entry first. Format: date, done, decisions and why (one bullet per choice
 
 ---
 
+## 2026-12-10 — Task 1.5: YOLO debug run + W&B switch
+
+**Done:** Installed PyTorch 2.15 (CUDA 13.2 build, from PyTorch's index via `pyproject.toml`), Ultralytics 8.4, wandb. `src/craters/runs.py` (run ID, seeds, `results/<run_id>/` with `config.yaml` + `run_info.json`), `src/craters/tiling/subset.py` (`write_training_dataset`), `src/craters/models/yolo/train.py` (`train_yolo`, `check_tracking`), `scripts/train.py` (`--config`, `--tracking`). Configs `phase1_yolo_debug.yaml` and `phase1_yolo.yaml` (starting values for 1.6). 14 new tests (107 total). README setup steps 6 (GPU check) and 7 (W&B login); `references.md` training entries. Debug runs (300 train + 100 val tiles, YOLO26n, 5 epochs, batch 8): ~2–3 min each, ~4.8 GB GPU memory. One with `tracking: none` (no W&B files created), one with `--tracking wandb` (curves and sample images synced to the `lunar-crater-detection` W&B project). Debug runs are kept out of git (`results/*debug*/`).
+
+**Decisions and why (for explaining later):**
+- *YOLO26 nano for the debug run:* YOLO26 is the current Ultralytics model (its default in 8.4); nano is the smallest, enough to prove the pipeline. Model size for the real run is chosen in 1.6.
+- *Debug subset from the built tiles (not a new tile set):* a seeded random 300 + 100 from the phase1 lists costs two small text files; random picks spread across every band of a split in proportion to its size.
+- *Training's dataset file lists only train and val:* the tile set's own `dataset.yaml` has test too; training is given `dataset_<name>.yaml` without it, so no training run can touch a test tile by mistake. Tested.
+- *Run ID = date-time + name + git commit (+ `-dirty`):* time avoids same-day collisions; `-dirty` flags runs whose code wasn't committed, because then the hash alone doesn't describe what ran. The run folder is never reused.
+- *`max_det: 1000` (Ultralytics default 300):* the busiest phase1 tile has 338 labelled craters and 16 tiles have more than 300, so 300 would cap recall exactly on the densest tiles.
+- *No zoom augmentation (`scale: 0`, default 0.5):* zooming would make a labelled 15 km crater look like an unlabelled 25 km one (and the reverse at 1 km), contradicting the 1–20 km size rule the labels follow.
+- *Flips both ways (`fliplr`, `flipud` 0.5):* craters have no up or down, and the sun comes from either side across the mosaic. *No hue/saturation changes:* the imagery is grayscale.
+- *`close_mosaic: 2` in the debug config only:* the default 10 would switch mosaic augmentation off for the whole 5-epoch run; 2 exercises both modes.
+- *W&B run started by our code, not Ultralytics:* so it's named with our run ID in our project (Ultralytics would name the project after the save path). Ultralytics' own W&B setting is set every run, not trusted from a previous run.
+- *`--tracking` command-line override:* switch W&B on for one run without editing the config; the run's config copy records the value used.
+- *Pretrained weights in `$CRATERS_DATA_DIR/models/`:* weights aren't code; Ultralytics' `weights_dir` setting points there so its AMP self-check doesn't download another copy into the repo.
+
+**Facts:** the two debug runs (same seed, W&B off and on) gave identical metrics, epoch by epoch, so runs repeat exactly. mAP50 rose from 0.16 to 0.53 in 5 epochs (meaningless as a result, but shows learning). Ultralytics warned of slow image reads (~4–5 MB/s) from the D: hard drive.
+
+**Open (for 1.6):** at this speed a full epoch (~41k train + val tiles) may take 30+ min; test copying the tile set to the C: SSD (6.1 GB) or caching, then pick model size, batch and epochs. Make the W&B project public (W&B settings) and link it from the README.
+
+**Next:** task 1.6, full YOLO training on the desktop.
+
+---
+
 ## 2026-12-09 — Task 1.4b: full Phase 1 tile set (parallel, resumable)
 
 **Done:** `tiling/build.py` (`TileSettings`, `build_tile_set`, `write_dataset_yaml`): builds every tile in the ±60° grid with worker processes, writes PNG + YOLO `.txt` per tile, then `tiles.parquet`, `craters.parquet`, `train.txt` / `val.txt` / `test.txt` and `dataset.yaml`. `scripts/make_tiles.py` rewritten (`--name`, `--splits`, `--workers`, `--overwrite` | `--resume`). Thin-gap fill in `geo/local.py` (`fill_small_gaps`). 7 new tests (93 total), including serial = parallel and resume on a synthetic mosaic. Built `processed/tiles/phase1` (summary from the build log, `phase1_rebuild.log`): 47,633 tiles (train 34,914, val 6,363, test 6,356), 3,916,770 labels (train 2,836,082, val 477,665, test 603,023), 323,739 clipped, 360,234 edge craters dropped, 15 tiles with no craters, 0 tiles with no-data. ~24 min with 8 workers, ~6.1 GB of PNGs, `craters.parquet` 129 MB.

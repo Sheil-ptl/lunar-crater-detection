@@ -1,0 +1,32 @@
+# Full Phase 1 YOLO training on the desktop (task 1.6). Starting values only:
+# model size, epochs and batch are settled in 1.6 using the debug run's speed
+# and memory use. Same keys as phase1_yolo_debug.yaml.
+#   uv run python scripts/train.py --config configs/phase1_yolo.yaml
+
+run_name: phase1_yolo
+seed: 42
+log_level: INFO
+
+tracking: none
+wandb_project: lunar-crater-detection
+
+tile_set: phase1
+# All train and val tiles.
+subset:
+  name: full
+  train: null
+  val: null
+
+model: yolo26s.pt   # CLAUDE.md starting point: small/medium at 512 px on the 3060
+
+yolo:
+  epochs: 100
+  batch: 16
+  amp: true
+  workers: 8
+  max_det: 1000         # busiest tile has 338 labels; default 300 would cap recall
+  scale: 0.0            # no zoom: keeps the 1-20 km size rule meaningful
+  fliplr: 0.5
+  flipud: 0.5
+  hsv_h: 0.0            # grayscale
+  hsv_s: 0.0
