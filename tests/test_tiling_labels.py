@@ -11,7 +11,7 @@ import pytest
 from craters.geo.crs import circle_lonlat, lonlat_to_pixel, pixel_to_lonlat
 from craters.geo.local import local_crs, tile_transform
 from craters.tiling.labels import LABEL_COLUMNS, tile_labels, yolo_lines
-from craters.tiling.write import read_tile_image, read_yolo_labels, write_tables, write_tile
+from craters.tiling.write import read_tile_image, read_yolo_labels, write_tile
 
 TILE_SIZE_PX = 512
 PIXEL_SIZE_M = 100.0
@@ -159,10 +159,8 @@ def test_write_and_read_back(tmp_path):
 
     write_tile(tmp_path, "r+000_c000", image, lines)
     write_tile(tmp_path, "r+000_c001", image, [])  # a tile with no craters
-    write_tables(tmp_path, pd.DataFrame({"tile_id": ["r+000_c000"]}), labels.assign(tile_id="x"))
 
     np.testing.assert_array_equal(read_tile_image(tmp_path, "r+000_c000"), image)  # lossless
     expected = np.array([[float(v) for v in line.split()] for line in lines])
     np.testing.assert_allclose(read_yolo_labels(tmp_path, "r+000_c000"), expected)
     assert read_yolo_labels(tmp_path, "r+000_c001").shape == (0, 5)
-    assert (tmp_path / "tiles.csv").exists() and (tmp_path / "craters.csv").exists()

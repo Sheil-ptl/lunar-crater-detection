@@ -1,26 +1,29 @@
-"""Build a tile set for a region: reprojected tile images + Robbins labels (circles and YOLO boxes).
+"""Build a tile set: reprojected tile images + Robbins labels + train/val/test lists.
 
-Writes to <CRATERS_DATA_DIR>/processed/tiles/<name>/ (layout in src/craters/tiling/write.py).
+Tiles come from the global grid, are assigned to splits by configs/splits.yaml
+(tiles straddling a band edge or the latitude limit are left out), and are
+written to <CRATERS_DATA_DIR>/processed/tiles/<name>/ (see src/craters/tiling/build.py).
 
-Example (default: 28 tiles west of Copernicus):
-    uv run python scripts/make_tiles.py
-    uv run python scripts/make_tiles.py --region -25 -19 6 10 --name dev_copernicus --overwrite
+Examples:
+    # The full Phase 1 set (all ±60°, ~48k tiles, ~6.5 GB):
+    uv run python scripts/make_tiles.py --name phase1 --workers 8
+    # Carry on after an interruption:
+    uv run python scripts/make_tiles.py --name phase1 --workers 8 --resume
+    # A small set for quick checks (28 tiles west of Copernicus, all train):
+    uv run python scripts/make_tiles.py --name dev_copernicus --region -25 -19 6 10
 """
 
 import argparse
 import logging
 import shutil
 
-import pandas as pd
-
 from craters.config import load_config
 from craters.data.robbins import load_robbins
-from craters.data.wac import open_wac
-from craters.geo.local import NODATA, reproject_tile
 from craters.log import setup_logging
+from craters.tiling.build import TileSettings, build_tile_set
 from craters.tiling.grid import tile_grid
-from craters.tiling.labels import tile_labels, yolo_lines
-from craters.tiling.write import tile_set_dir, write_tables, write_tile
+from craters.tiling.splits import assign_splits, split_bands
+from craters.tiling.write import tile_set_dir
 
 logger = logging.getLogger(__name__)
 
@@ -28,83 +31,62 @@ logger = logging.getLogger(__name__)
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default="configs/base.yaml")
+    parser.add_argument("--splits", default="configs/splits.yaml")
+    parser.add_argument("--name", required=True, help="tile set folder name, e.g. phase1")
     parser.add_argument(
         "--region",
         nargs=4,
         type=float,
-        default=[-25.0, -19.0, 6.0, 10.0],
         metavar=("LON_MIN", "LON_MAX", "LAT_MIN", "LAT_MAX"),
-        help="tiles whose centre is inside this box; degrees, east-positive longitude",
+        help="only tiles centred in this box (default: the whole Moon within the limit)",
     )
-    parser.add_argument("--name", default="dev_copernicus", help="tile set folder name")
-    parser.add_argument(
-        "--overwrite", action="store_true", help="delete an existing tile set of this name first"
-    )
+    parser.add_argument("--workers", type=int, default=1, help="parallel processes")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--overwrite", action="store_true", help="delete an existing set first")
+    group.add_argument("--resume", action="store_true", help="finish an interrupted build")
     args = parser.parse_args()
 
     setup_logging()
     config = load_config(args.config)
-    tile_size_px, pixel_size_m = config["tile_size_px"], config["pixel_size_m"]
+    splits_config = load_config(args.splits)
+    settings = TileSettings.from_config(config)
 
     set_dir = tile_set_dir(args.name)
-    if set_dir.exists():
+    if set_dir.exists() and not args.resume:
         # Refuse rather than mix in files from an older run (e.g. a bigger region
-        # would leave extra tiles behind that aren't in the new tiles.csv).
+        # would leave extra tiles behind that aren't in the new tile list).
         if not args.overwrite:
-            raise SystemExit(f"{set_dir} already exists; pass --overwrite to replace it")
+            raise SystemExit(f"{set_dir} already exists; pass --resume or --overwrite")
         logger.info("Deleting old tile set %s", set_dir)
         shutil.rmtree(set_dir)
 
-    grid = tile_grid(*args.region, tile_size_px, pixel_size_m, config["tile_overlap"])
-    robbins = load_robbins()
-
-    all_labels = []
-    n_dropped_partial = n_tiles_with_nodata = 0
-    with open_wac() as src:
-        for i, tile in enumerate(grid.itertuples(), start=1):
-            image, _, _ = reproject_tile(
-                src,
-                tile.lon_center_deg,
-                tile.lat_center_deg,
-                tile_size_px,
-                pixel_size_m,
-                config["resampling"],
-            )
-            n_tiles_with_nodata += int((image == NODATA).any())
-
-            labels, n_dropped = tile_labels(
-                robbins,
-                tile.lon_center_deg,
-                tile.lat_center_deg,
-                tile_size_px,
-                pixel_size_m,
-                config["label_min_km"],
-                config["label_max_km"],
-                config["min_visible_fraction"],
-            )
-            n_dropped_partial += n_dropped
-            write_tile(set_dir, tile.tile_id, image, yolo_lines(labels, tile_size_px))
-            all_labels.append(labels.assign(tile_id=tile.tile_id))
-            if i % 50 == 0 or i == len(grid):
-                logger.info("  %d / %d tiles", i, len(grid))
-
-    craters = pd.concat(all_labels, ignore_index=True)
-    # tile_id first so the table reads "which tile, which crater".
-    craters = craters[["tile_id", *[c for c in craters.columns if c != "tile_id"]]]
-    write_tables(set_dir, grid, craters)
-
-    n_clipped = int((craters["visible_fraction"] < 1).sum())
-    logger.info(
-        "Summary: %d tiles, %d labels (%d whole, %d clipped at a tile edge), "
-        "%d edge craters dropped (< %.0f%% visible), %d tiles with no-data pixels",
-        len(grid),
-        len(craters),
-        len(craters) - n_clipped,
-        n_clipped,
-        n_dropped_partial,
-        100 * config["min_visible_fraction"],
-        n_tiles_with_nodata,
+    lat_limit_deg = splits_config["lat_limit_deg"]
+    # Rows a little past the limit are included; assign_splits drops any tile
+    # that reaches past it.
+    region = args.region or [-180.0, 180.0, -lat_limit_deg - 1.0, lat_limit_deg + 1.0]
+    grid = tile_grid(*region, settings.tile_size_px, settings.pixel_size_m, config["tile_overlap"])
+    held_out = splits_config["held_out"]
+    grid = assign_splits(
+        grid, split_bands(held_out), settings.tile_size_px, settings.pixel_size_m, lat_limit_deg
     )
+    kept = grid[grid["split"] != ""].drop(columns="drop_reason")
+    logger.info(
+        "%d tiles kept, %d left out (%s)",
+        len(kept),
+        len(grid) - len(kept),
+        grid.loc[grid["split"] == "", "drop_reason"].value_counts().to_dict(),
+    )
+
+    summary = build_tile_set(
+        kept,
+        load_robbins(),
+        set_dir,
+        settings,
+        bands={"lat_limit_deg": lat_limit_deg, "held_out": held_out},
+        n_workers=args.workers,
+        resume=args.resume,
+    )
+    logger.info("Done: %s", summary)
 
 
 if __name__ == "__main__":

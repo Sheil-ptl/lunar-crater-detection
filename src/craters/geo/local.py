@@ -29,6 +29,7 @@ from pyproj import CRS
 from pyproj.crs import ProjectedCRS
 from pyproj.crs.coordinate_operation import StereographicConversion
 from rasterio.enums import Resampling
+from rasterio.fill import fillnodata
 from rasterio.warp import reproject
 
 from craters.geo.crs import lonlat_to_pixel, moon_geod, moon_lonlat_crs, pixel_to_lonlat
@@ -37,6 +38,13 @@ logger = logging.getLogger(__name__)
 
 # Pixel value meaning "no imagery here", the same as in the WAC mosaic.
 NODATA = 0
+
+# Largest gap (px) that fill_small_gaps fills from its neighbours. The WAC
+# mosaic is ~6 m short of the full circumference, which leaves a sliver under
+# one tile pixel wide at lon ±180°. 2 px covers that with margin, while real
+# holes (missing imagery, tens of pixels) stay no-data and get logged. It's a
+# fixed property of the mosaic, not a tuning knob, so it lives here, not in config.
+SEAM_FILL_MAX_PX = 2
 
 
 # Bounded for the same reason as geo/crs.py's transformer cache: one entry per tile.
@@ -87,6 +95,23 @@ def _resampling_scale(
     return float(step_m[0] / pixel_size_m), float(step_m[1] / pixel_size_m)
 
 
+def fill_small_gaps(image: np.ndarray, max_fill_px: float) -> tuple[np.ndarray, int, int]:
+    """Fill no-data pixels within max_fill_px of valid imagery from their neighbours.
+
+    Returns (filled_image, n_filled_px, n_still_missing_px). Pixels further than
+    max_fill_px from any valid pixel are left as NODATA, so large holes stay visible.
+    """
+    missing = image == NODATA
+    n_missing_px = int(np.count_nonzero(missing))
+    if n_missing_px == 0 or n_missing_px == image.size:
+        return image, 0, n_missing_px
+    # fillnodata (GDAL) interpolates each gap pixel from valid pixels within the
+    # search distance, weighted by inverse distance. mask: nonzero = valid.
+    filled = fillnodata(image.copy(), mask=~missing, max_search_distance=max_fill_px)
+    n_still_missing_px = int(np.count_nonzero(filled == NODATA))
+    return filled, n_missing_px - n_still_missing_px, n_still_missing_px
+
+
 def reproject_tile(
     src: rasterio.DatasetReader,
     lon_center_deg: float,
@@ -129,9 +154,18 @@ def reproject_tile(
         YSCALE=y_scale,
     )
 
-    # Missing pixels would look like black shadows to a model. The global mosaic
-    # shouldn't have any within ±60°, so say so loudly if it happens.
-    n_missing_px = int(np.count_nonzero(image == NODATA))
+    # Missing pixels would look like black shadows to a model, e.g. a black line
+    # down tiles at lon ±180° (the mosaic's seam sliver). Thin gaps like that are
+    # filled from their neighbours; anything bigger is real missing imagery,
+    # which the global mosaic shouldn't have within ±60°, so say so loudly.
+    image, n_filled_px, n_missing_px = fill_small_gaps(image, SEAM_FILL_MAX_PX)
+    if n_filled_px:
+        logger.debug(
+            "Tile at lon %.3f, lat %.3f: filled %d thin-gap pixels",
+            lon_center_deg,
+            lat_center_deg,
+            n_filled_px,
+        )
     if n_missing_px:
         logger.warning(
             "Tile at lon %.3f, lat %.3f has %d no-data pixels (%.1f%%)",

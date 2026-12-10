@@ -17,7 +17,14 @@ from craters.geo.crs import (
     moon_radius_m,
     pixel_to_lonlat,
 )
-from craters.geo.local import NODATA, local_crs, reproject_tile, tile_transform
+from craters.geo.local import (
+    NODATA,
+    SEAM_FILL_MAX_PX,
+    fill_small_gaps,
+    local_crs,
+    reproject_tile,
+    tile_transform,
+)
 
 # Same grid as the real Phase 1 tiles (configs/base.yaml).
 TILE_SIZE_PX = 512
@@ -169,3 +176,32 @@ def test_reprojected_dot_lands_where_expected(synthetic_mosaic, case):
 
     assert found_x_px == pytest.approx(expected_x_px, abs=0.5)
     assert found_y_px == pytest.approx(expected_y_px, abs=0.5)
+
+
+# --- Filling thin gaps (the ±180° seam sliver) ---------------------------------
+
+
+def test_thin_gap_is_filled_but_big_hole_is_left():
+    # A tile with a 1 px no-data line (like the mosaic's seam sliver) and a
+    # 20x20 px hole (like genuinely missing imagery).
+    image = np.full((64, 64), BACKGROUND, dtype=np.uint8)
+    image[:, 10] = NODATA
+    image[30:50, 30:50] = NODATA
+
+    filled, n_filled_px, n_missing_px = fill_small_gaps(image, SEAM_FILL_MAX_PX)
+
+    # The line takes its neighbours' value; the hole's middle stays no-data
+    # (only its outer ring, within the search distance, gets filled).
+    assert np.all(filled[:, 10] == BACKGROUND)
+    assert np.all(filled[35:45, 35:45] == NODATA)
+    assert n_filled_px + n_missing_px == 64 + 20 * 20
+    assert n_missing_px == np.count_nonzero(filled == NODATA)
+    # The input array isn't modified.
+    assert np.all(image[:, 10] == NODATA)
+
+
+def test_fill_leaves_complete_tile_alone():
+    image = np.full((8, 8), BACKGROUND, dtype=np.uint8)
+    filled, n_filled_px, n_missing_px = fill_small_gaps(image, SEAM_FILL_MAX_PX)
+    assert (n_filled_px, n_missing_px) == (0, 0)
+    assert np.array_equal(filled, image)

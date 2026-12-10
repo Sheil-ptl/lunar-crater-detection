@@ -4,6 +4,26 @@ Newest entry first. Format: date, done, decisions and why (one bullet per choice
 
 ---
 
+## 2026-12-09 — Task 1.4b: full Phase 1 tile set (parallel, resumable)
+
+**Done:** `tiling/build.py` (`TileSettings`, `build_tile_set`, `write_dataset_yaml`): builds every tile in the ±60° grid with worker processes, writes PNG + YOLO `.txt` per tile, then `tiles.parquet`, `craters.parquet`, `train.txt` / `val.txt` / `test.txt` and `dataset.yaml`. `scripts/make_tiles.py` rewritten (`--name`, `--splits`, `--workers`, `--overwrite` | `--resume`). Thin-gap fill in `geo/local.py` (`fill_small_gaps`). 7 new tests (93 total), including serial = parallel and resume on a synthetic mosaic. Built `processed/tiles/phase1` (summary from the build log, `phase1_rebuild.log`): 47,633 tiles (train 34,914, val 6,363, test 6,356), 3,916,770 labels (train 2,836,082, val 477,665, test 603,023), 323,739 clipped, 360,234 edge craters dropped, 15 tiles with no craters, 0 tiles with no-data. ~24 min with 8 workers, ~6.1 GB of PNGs, `craters.parquet` 129 MB.
+
+**Decisions and why (for explaining later):**
+- *One worker task per grid row (not per tile):* the WAC GeoTIFF isn't internally tiled, so it's read in full-width strips. Tiles in one row read the same strips, so a worker keeps them in GDAL's cache instead of every tile re-reading the HDD. Rows also make natural checkpoints.
+- *Resumable by per-row part files:* each finished row writes its labels and tile table to `parts/` (written to a temp name, then renamed, so a crash never leaves half a file). `--resume` skips rows whose parts exist. A 20+ min build on a home PC can be interrupted without starting over.
+- *`build_settings.json` check:* `--resume` refuses if the tile settings differ from the ones the set was started with, so a set can't silently mix two settings.
+- *8 workers, 256 MB GDAL cache each:* 12 CPUs and 16 GB RAM; leaves headroom for the OS and the main process. The HDD, not the CPU, is the limit beyond that.
+- *Parquet (not CSV) for the tables:* 3.9 M label rows; Parquet keeps types (no float noise, see 1.3), is much smaller and loads fast. Needs `pyarrow` (added in 1.4a).
+- *Split lists + `dataset.yaml` (not split folders):* images stay in one folder; Ultralytics reads `train.txt` etc. listing image paths. Changing a split never moves 6 GB of files.
+- *Spawn workers + `with` blocks for the mosaic and GDAL env:* same behaviour on Windows and Linux; closes the dataset cleanly (see bug 1).
+- *Fill gaps ≤ 2 px from neighbours, leave bigger holes and warn:* see bug 2. Big holes would be real missing imagery and must stay visible, not painted over. The 2 px limit is a property of this mosaic, not a tuning knob, so it's a constant in `geo/local.py`, not in config.
+
+**Bugs caught:** (1) "Error in sys.excepthook" at exit after a serial build: the GDAL environment and the open mosaic leaked past the end of the build. Fixed by opening both in `with` blocks. (2) First full build: 232 train tiles at lon ±180° had a thin no-data line (5,788 px, all within 6 m of the 180° meridian). Cause: the WAC mosaic is 109,164 px × 100 m, about 6 m short of the full circumference (2πR), so there's a sliver with no imagery. A model could learn that black line as a rim or shadow. Fixed with `fill_small_gaps`; rebuilt, 0 tiles with no-data.
+
+**Next:** task 1.5, YOLO debug run on the laptop (`phase1_yolo_debug.yaml`), W&B switch working.
+
+---
+
 ## 2026-12-09 — Task 1.4a: train/val/test regions + mare map
 
 **Done:** LROC mare map added as dataset `mare` (`data/mare.py`: `load_mare`, `on_mare`). `tiling/splits.py` (`split_bands`, `assign_splits`). `configs/splits.yaml` (bands + the why). `scripts/plot_splits.py` → `docs/figures/splits.png` + `docs/figures/splits_summary.csv`. Bounded the per-tile caches (`lru_cache(1024)`). Added `geopandas`, `shapely`, `pyarrow`, `certifi`. 11 new tests (86 total). README setup and `references.md` updated.
