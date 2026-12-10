@@ -186,7 +186,9 @@ lunar-crater-detection/
 uv sync                                                       # install / update env
 uv run python scripts/download_data.py --datasets wac robbins # fetch + verify checksums
 uv run python scripts/make_tiles.py --name phase1 --workers 8           # add --resume after an interruption
+uv run python scripts/copy_tiles_fast.py --name phase1                 # optional: train+val tiles to the SSD (CRATERS_FAST_DIR)
 uv run python scripts/train.py      --config configs/phase1_yolo.yaml      # add --tracking wandb to log to W&B
+uv run python scripts/train.py      --resume results/<run_id>           # carry on an interrupted run
 uv run python scripts/predict.py    --config configs/phase1_yolo.yaml --region <lon_min> <lon_max> <lat_min> <lat_max> --out catalog.gpkg
 uv run python scripts/evaluate.py   --run results/<run_id>
 uv run python scripts/sample_fps.py --run results/<run_id>

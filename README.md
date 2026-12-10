@@ -84,3 +84,13 @@ It should print `True` and the GPU's name. The first training run also downloads
 ```
 uv run wandb login
 ```
+
+**8. Optional: copy the training tiles to an SSD.** Training reads every tile once per epoch in random order. From a hard drive that's slow (measured 25 tiles/s on the desktop's HDD vs 1,000+ from an SSD), so if the data folder is on a hard drive, copy the train + val tiles (about 5.6 GB for `phase1`; test tiles aren't copied) to a folder on an SSD after building the tiles. Training then reads from the copy automatically, and falls back to the main set (with a warning) if the copy is missing or out of date. The copy refuses to run if the drive would be left with less than 10 GB free.
+
+```
+setx CRATERS_FAST_DIR "C:\craters_fast"
+# open a new terminal, then:
+uv run python scripts/copy_tiles_fast.py --name phase1
+```
+
+The copy can be deleted at any time (`Remove-Item -Recurse C:\craters_fast`); training then reads from the data folder again.

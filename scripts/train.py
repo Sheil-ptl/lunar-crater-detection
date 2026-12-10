@@ -7,6 +7,8 @@ Examples:
     uv run python scripts/train.py --config configs/phase1_yolo.yaml
     # Same, logging to Weights & Biases (needs `uv run wandb login` once):
     uv run python scripts/train.py --config configs/phase1_yolo.yaml --tracking wandb
+    # Carry on an interrupted run from its last saved epoch:
+    uv run python scripts/train.py --resume results/<run_id>
 """
 
 import argparse
@@ -14,12 +16,14 @@ from pathlib import Path
 
 from craters.config import load_config
 from craters.log import setup_logging
-from craters.models.yolo.train import train_yolo
+from craters.models.yolo.train import resume_yolo, train_yolo
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", required=True, type=Path)
+    start = parser.add_mutually_exclusive_group(required=True)
+    start.add_argument("--config", type=Path, help="start a new run from this config")
+    start.add_argument("--resume", type=Path, metavar="RUN_DIR", help="continue this run")
     parser.add_argument(
         "--tracking",
         choices=["none", "wandb"],
@@ -27,6 +31,10 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if args.resume:
+        setup_logging()
+        resume_yolo(args.resume, args.tracking)
+        return
     config = load_config(args.config)
     if args.tracking:
         config["tracking"] = args.tracking

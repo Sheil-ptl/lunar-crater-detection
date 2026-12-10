@@ -1,32 +1,42 @@
-# Full Phase 1 YOLO training on the desktop (task 1.6). Starting values only:
-# model size, epochs and batch are settled in 1.6 using the debug run's speed
-# and memory use. Same keys as phase1_yolo_debug.yaml.
-#   uv run python scripts/train.py --config configs/phase1_yolo.yaml
+# Full Phase 1 YOLO training on the desktop (task 1.6). Same keys as
+# phase1_yolo_debug.yaml.
+#   uv run python scripts/train.py --config configs/phase1_yolo.yaml --tracking wandb
+# Carry on after an interruption:
+#   uv run python scripts/train.py --resume results/<run_id>
 
 run_name: phase1_yolo
 seed: 42
 log_level: INFO
 
-tracking: none
+tracking: none          # pass --tracking wandb to log the run to W&B
 wandb_project: lunar-crater-detection
 
 tile_set: phase1
-# All train and val tiles.
+# All train and val tiles (34,914 + 6,363).
 subset:
   name: full
   train: null
   val: null
 
-model: yolo26s.pt   # CLAUDE.md starting point: small/medium at 512 px on the 3060
+# Medium, chosen from a 2,000-tile speed test on the RTX 3060 (PROGRESS 1.6):
+# medium reached mAP50 0.76 vs small's 0.68 after the same 2 short epochs, at
+# 7.1 GB peak GPU memory (batch 16) and ~12 min per full epoch vs ~7.
+model: yolo26m.pt
 
 yolo:
-  epochs: 100
+  # 80 epochs ≈ 16 h at ~12 min each. Early stopping ends it sooner if the val
+  # score hasn't improved for `patience` epochs; best.pt is the best val epoch.
+  epochs: 80
+  patience: 20
   batch: 16
   amp: true
-  workers: 8
+  # 4 loader processes: tiles are on the SSD copy, so 4 keep up with the GPU,
+  # and on Windows each one loads its own copy of PyTorch + CUDA (a few GB of
+  # memory each; 8 ran the machine out of memory with other apps open).
+  workers: 4
   max_det: 1000         # busiest tile has 338 labels; default 300 would cap recall
   scale: 0.0            # no zoom: keeps the 1-20 km size rule meaningful
-  fliplr: 0.5
-  flipud: 0.5
+  fliplr: 0.5           # sun comes from either side across the mosaic
+  flipud: 0.5           # craters have no up or down
   hsv_h: 0.0            # grayscale
   hsv_s: 0.0
